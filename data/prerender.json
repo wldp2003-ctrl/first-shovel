@@ -158,6 +158,12 @@
        "y": 35.1,
        "r": 19.2
       }
+     },
+     "real": {
+      "bad": "assets/real/tbm/0-1-bad.webp",
+      "good": "assets/real/tbm/0-1-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "0-2": {
@@ -184,6 +190,12 @@
        "y": 48.1,
        "r": 34.4
       }
+     },
+     "real": {
+      "bad": "assets/real/tbm/0-2-bad.webp",
+      "good": "assets/real/tbm/0-2-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "0-3": {
@@ -562,6 +574,12 @@
        "y": 62.8,
        "r": 17.3
       }
+     },
+     "real": {
+      "bad": "assets/real/floor/1-3-bad.webp",
+      "good": "assets/real/floor/1-3-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "1-4": {
@@ -968,6 +986,12 @@
        "y": 84,
        "r": 20.9
       }
+     },
+     "real": {
+      "bad": "assets/real/scaffold/2-3-bad.webp",
+      "good": "assets/real/scaffold/2-3-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "2-4": {
@@ -990,6 +1014,12 @@
        "y": 45.8,
        "r": 15.9
       }
+     },
+     "real": {
+      "bad": "assets/real/scaffold/2-4-bad.webp",
+      "good": "assets/real/scaffold/2-4-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "2-5": {
@@ -1012,6 +1042,12 @@
        "y": 43.7,
        "r": 36
       }
+     },
+     "real": {
+      "bad": "assets/real/scaffold/2-5-bad.webp",
+      "good": "assets/real/scaffold/2-5-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     }
    }
@@ -1367,6 +1403,12 @@
        "y": 50,
        "r": 16.8
       }
+     },
+     "real": {
+      "bad": "assets/real/lifting/3-2-bad.webp",
+      "good": "assets/real/lifting/3-2-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "3-3": {
@@ -1389,6 +1431,12 @@
        "y": 52.4,
        "r": 20.3
       }
+     },
+     "real": {
+      "bad": "assets/real/lifting/3-3-bad.webp",
+      "good": "assets/real/lifting/3-3-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "3-5": {
@@ -1411,6 +1459,12 @@
        "y": 43.7,
        "r": 13.4
       }
+     },
+     "real": {
+      "bad": "assets/real/lifting/3-5-bad.webp",
+      "good": "assets/real/lifting/3-5-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "3-6": {
@@ -1433,6 +1487,12 @@
        "y": 52.9,
        "r": 12.3
       }
+     },
+     "real": {
+      "bad": "assets/real/lifting/3-6-bad.webp",
+      "good": "assets/real/lifting/3-6-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "3-4": {
@@ -1455,6 +1515,12 @@
        "y": 45.6,
        "r": 18.9
       }
+     },
+     "real": {
+      "bad": "assets/real/lifting/3-4-bad.webp",
+      "good": "assets/real/lifting/3-4-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     }
    }
@@ -1972,6 +2038,12 @@
        "y": 48.9,
        "r": 27.3
       }
+     },
+     "real": {
+      "bad": "assets/real/pour/5-1-bad.webp",
+      "good": "assets/real/pour/5-1-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "5-5": {
@@ -1994,6 +2066,12 @@
        "y": 48.1,
        "r": 9
       }
+     },
+     "real": {
+      "bad": "assets/real/pour/5-5-bad.webp",
+      "good": "assets/real/pour/5-5-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "5-4": {
@@ -2020,6 +2098,12 @@
        "y": 56.1,
        "r": 9
       }
+     },
+     "real": {
+      "bad": "assets/real/pour/5-4-bad.webp",
+      "good": "assets/real/pour/5-4-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     }
    }
@@ -2281,6 +2365,12 @@
        "y": 54.3,
        "r": 15
       }
+     },
+     "real": {
+      "bad": "assets/real/hot/6-1-bad.webp",
+      "good": "assets/real/hot/6-1-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "6-2": {
@@ -2303,6 +2393,12 @@
        "y": 44.4,
        "r": 16.3
       }
+     },
+     "real": {
+      "bad": "assets/real/hot/6-2-bad.webp",
+      "good": "assets/real/hot/6-2-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "6-3": {
@@ -2325,6 +2421,12 @@
        "y": 64.6,
        "r": 32.7
       }
+     },
+     "real": {
+      "bad": "assets/real/hot/6-3-bad.webp",
+      "good": "assets/real/hot/6-3-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     },
     "6-4": {
@@ -2347,6 +2449,12 @@
        "y": 89.1,
        "r": 13.6
       }
+     },
+     "real": {
+      "bad": "assets/real/hot/6-4-bad.webp",
+      "good": "assets/real/hot/6-4-good.webp",
+      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+      "checked": "2026-12-01"
      }
     }
    }
