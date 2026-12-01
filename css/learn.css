@@ -852,6 +852,9 @@ main { padding-top: calc(var(--s4) + 5px); }
 /* 3D 비교 사진: 칸을 가득 채움 */
 img.p3d { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 160 / 110; }
 .pic img.p3d, .pt-opt .pic img.p3d, .sw-card .pic img.p3d { border-radius: var(--r-s); }
+/* v23: AI 실사 변환 그림 표시 */
+.pic:has(> .ai-tag), .sc-pic:has(> .ai-tag) { position: relative; }
+.ai-tag { position: absolute; left: 6px; bottom: 6px; font: 700 10px/1 var(--font, sans-serif); font-style: normal; letter-spacing: .02em; color: #fff; background: rgba(15, 23, 42, .62); padding: 3px 5px; border-radius: 4px; pointer-events: none; }
 
 /* ================= v17 현장 한 바퀴 · 먼저 알고 → 찾고 → 정리 ================= */
 /* 지도 위 한 줄: 무엇이고 왜 이 순서인지 */

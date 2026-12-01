@@ -19,7 +19,7 @@ if (!Element.prototype.append.__skipNull) {
 }
 
 const KEY = 'cheotsap.learn.v1';
-const DONE_KEY = 'cheotsap.learn.done'; // 게임(game.html) 잠금 해제 표시
+const DONE_KEY = 'cheotsap.learn.done'; // v23: 현장 연습(게임)을 뺀 뒤에는 지우기만 함
 let D = null; // lessons.json
 let SRC = {}; // sources.json (id → 출처)
 // 근거 검증: 화면에는 원문확인 이상만. 초안은 ?dev=1 에서만 노란 테두리로
@@ -43,6 +43,7 @@ const UIKEY = 'cheotsap.learn.ui';
 let UI = { openDay: '', floorsSeen: 0, days: [], sound: false, vibrate: true, mode: 'pic' };
 let SC = { scenes: [] }; // data/scenes.json (v13 현장 위험 찾기)
 let PRE = { zones: {} }; // data/prerender.json (v17 미리 렌더링한 장면·지도 이미지와 누를 곳)
+const REAL = new Set(); // v23: 실사 변환 그림(AI, 검수 끝)을 쓰는 위험 id
 const PMETA = {}; // v19: 위험 id → { focus, marks, diff } (비교 그림 위 % 좌표)
 const loadUI = () => { try { Object.assign(UI, JSON.parse(localStorage.getItem(UIKEY) || '{}')); } catch {} };
 const saveUI = () => { try { localStorage.setItem(UIKEY, JSON.stringify(UI)); } catch {} };
@@ -108,10 +109,9 @@ const visQuiz = (x) => x.quiz.map((q, i) => ({ ...q, i })).filter(shown);
 /* ---------------- 기록 ---------------- */
 const fresh = () => ({ v: 1, anon: rid(), created: Date.now(), pre: null, post: null, lessons: {}, wrong: [], hours: {}, name: '', certAt: null });
 function load() { try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.v === 1) return Object.assign(fresh(), s); } catch {} return fresh(); }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); localStorage.setItem(DONE_KEY, isComplete() ? '1' : ''); } catch {} }
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
 const L = (id) => (S.lessons[id] ||= { status: 'new', step: 'goals', card: 0, qi: 0, timeMs: 0, first: {}, retries: 0, actTries: 0 });
 const lessonsDone = () => D.lessons.filter((x) => S.lessons[x.id]?.status === 'done').length;
-const isComplete = () => !!D && !!S.post && (lessonsDone() === D.lessons.length || (allScenes() && !!S.stop?.done));
 const nextLesson = () => D.lessons.find((x) => S.lessons[x.id]?.status !== 'done');
 
 // 레슨 시간 재기: 화면을 보고 있는 동안만 더한다
@@ -142,8 +142,8 @@ function shell() {
       tab === 'home' ? null : sayBtn()),
     h('main', { id: 'view', class: 'view-in' }),
     h('nav', { class: 'tabs', id: 'tabs' }, ...[
-      ['home', 'map'], ['review', 'review'], ['record', 'record'], ['practice', 'practice'],
-    ].map(([id, nm]) => h('button', { 'data-tab': id, onclick: () => go(id) }, ic(nm), h('span', {}, t('nav.' + id)), id === 'practice' && !isComplete() ? h('em', { class: 'lock', 'aria-label': t('nav.locked') }, ic('lock', { size: 12 })) : null))));
+      ['home', 'map'], ['review', 'review'], ['record', 'record'],
+    ].map(([id, nm]) => h('button', { 'data-tab': id, onclick: () => go(id) }, ic(nm), h('span', {}, t('nav.' + id))))));
 }
 function go(tb) {
   curV3?.dispose(); curV3 = null; TITLE?.stopBg();
@@ -152,7 +152,7 @@ function go(tb) {
   shell(); document.body.classList.remove('deep');
   document.querySelectorAll('#tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tb));
 
-  ({ home, review, record, practice })[tb]($('#view'));
+  ({ home, review, record })[tb]($('#view'));
   window.scrollTo(0, 0);
 }
 // 레슨·점검처럼 화면 전체를 쓰는 단계 (휴대전화 뒤로 가기 → 목록)
@@ -884,22 +884,7 @@ function exportData() {
   document.body.append(a); a.click(); a.remove();
 }
 
-/* ---------------- 현장 연습 (게임) ---------------- */
-function practice(v) {
-  if (!isComplete()) {
-    const left = SC.scenes.filter((s) => !sceneDone(s.id)).length, cleared = SC.scenes.length - left;
-    v.append(h('div', { class: 'lockbox' }, h('span', { class: 'lock-ic' }, ic('lock', { size: 36 })), h('h2', {}, t('practice.lockedTitle')), h('span', { class: 'proto-tag' }, ic('practice', { size: 14 }), t('practice.proto')),
-      h('p', {}, left ? t('practice.leftScenes', { n: left }) : !S.stop?.done ? t('practice.leftStop') : t('practice.leftPost')),
-      h('div', { class: 'bd-wrap small-bd', html: building({ done: cleared, total: SC.scenes.length }) }),
-      h('p', { class: 'small' }, t('practice.what')),
-      h('button', { class: 'btn primary big', onclick: () => go('home') }, t('practice.toLearn'))));
-    return;
-  }
-  v.append(h('div', { class: 'lockbox open' }, h('span', { class: 'lock-ic open' }, ic('unlock', { size: 36 })), h('h2', {}, t('practice.openTitle')), h('span', { class: 'proto-tag' }, ic('practice', { size: 14 }), t('practice.proto')),
-    h('p', {}, t('practice.openText')),
-    h('a', { class: 'btn primary big', id: 'gameLink', href: './game.html' }, ic('practice'), h('span', {}, t('practice.start'))),
-    h('button', { class: 'btn', onclick: showCert }, ic('cert'), h('span', {}, t('home.cert')))));
-}
+/* v23: 현장 연습(게임) 탭은 뺐음 — 파일은 archive/현장연습_게임_v22까지/ */
 
 /* ---------------- v20 라운드 4: 첫 출근 (처음 한 번, 2.6초, 누르면 넘어감, 동작 줄이기면 건너뜀) ---------------- */
 function commute(then) {
@@ -969,8 +954,7 @@ function showCert() {
     h('div', { class: 'cmp' }, h('div', {}, h('small', {}, t('test.pre')), h('b', {}, `${S.pre?.score ?? '-'}/${S.pre?.n ?? S.pre?.correct?.length ?? 6}`)), ic('next'), h('div', { class: 'up' }, h('small', {}, t('test.post')), h('b', {}, `${S.post?.score ?? '-'}/${S.post?.n ?? S.post?.correct?.length ?? 6}`))),
     h('div', { class: 'date' }, `${d.getFullYear()}. ${d.getMonth() + 1}. ${d.getDate()}.`),
     h('p', { class: 'warnline' }, t('cert.notLegal')),
-    h('p', { class: 'small' }, t('cert.legalNote'))),
-    h('a', { class: 'btn primary big', href: './game.html', id: 'certGame' }, ic('practice'), h('span', {}, t('cert.toGame'))));
+    h('p', { class: 'small' }, t('cert.legalNote'))));
 }
 
 /* 처음 실행 안내(v12~v19: 안내 3장 → 언어 → 사전 점검)는 v20 에서 title.js 로 옮김: 안내 1장 → "이 앱은?" 1·3장, 2장 → 2장, 3장(법정 교육 아님) → 타이틀 아래·정보, 언어 → 환경 설정 */
@@ -1528,7 +1512,7 @@ async function boot() {
   catch (e) { app().innerHTML = ''; app().append(h('p', { style: 'padding:24px' }, t('app.loadFail'))); return; }
   // v21: 위험 종류 이름·구역 이름은 화면 여러 곳에서 그대로 쓰므로 데이터에서 바로 바꿈(번역이 없으면 한국어 그대로)
   if (LANG !== 'ko') { for (const k of Object.keys(SC.hazardTypes || {})) SC.hazardTypes[k] = tr(SC.hazardTypes[k]); for (const sc of SC.scenes) { sc.title = tr(sc.title); sc.cat = tr(sc.cat); if (typeof sc.situation === 'string') sc.situation = tr(sc.situation); } }
-  try { PRE = await jP; for (const [zid, zp] of Object.entries(PRE.zones || {})) { const sc = SC.scenes.find((x) => x.id === zid); for (const z of sc?.hazards || []) if (zp.pairs?.[z.id]) { PAIR3D[z.bad] = zp.pairs[z.id].bad; PAIR3D[z.good] = zp.pairs[z.id].good; if (zp.pairs[z.id].meta) PMETA[z.id] = zp.pairs[z.id].meta; pairsDone.add(zid); } } for (const [xid, xp] of Object.entries(PRE.xfer?.pairs || {})) { PAIR3D[xid + ':bad'] = xp.bad; PAIR3D[xid + ':good'] = xp.good; } } catch { PRE = { zones: {} }; }
+  try { PRE = await jP; for (const [zid, zp] of Object.entries(PRE.zones || {})) { const sc = SC.scenes.find((x) => x.id === zid); for (const z of sc?.hazards || []) if (zp.pairs?.[z.id]) { const pr = zp.pairs[z.id], rl = pr.real; PAIR3D[z.bad] = rl?.bad || pr.bad; PAIR3D[z.good] = rl?.good || pr.good; if (rl) REAL.add(z.id); if (zp.pairs[z.id].meta) PMETA[z.id] = zp.pairs[z.id].meta; pairsDone.add(zid); } } for (const [xid, xp] of Object.entries(PRE.xfer?.pairs || {})) { PAIR3D[xid + ':bad'] = xp.bad; PAIR3D[xid + ':good'] = xp.good; } } catch { PRE = { zones: {} }; }
   noteHour(); save();
   TITLE = makeTitle({ setBack, setLang, getLang: () => LANG, langsReady: () => LANGS_READY, trMeta: () => TR.meta, h, t, ic, icon, sapi, logoMark, renderMascot, UI, saveUI, isPic, canSpeak, speak, sayBtn, dots, autoSay, autoSayOn, reduceMotion, applyPrefs, tap, toast, hasGL, mountSite, T, shown, srcShort,
     get S() { return S; }, get SC() { return SC; }, get PRE() { return PRE; }, get SRC() { return SRC; }, starSum, allScenes, go,
@@ -1536,7 +1520,7 @@ async function boot() {
   await op;
   const hs = location.hash.replace('#', '');
   // v20: 주소에 화면이 있으면 그 화면, 아니면 타이틀 화면(메인 메뉴)
-  if (['home', 'review', 'record', 'practice', 'locked'].includes(hs)) go(hs === 'locked' ? 'practice' : hs);
+  if (['home', 'review', 'record'].includes(hs)) go(hs);
   else TITLE.showTitle({ fromOpening: true });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }

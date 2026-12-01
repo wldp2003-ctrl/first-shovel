@@ -59,6 +59,10 @@ function kit(root) {
     // CC0 모델 (tools/import-cc0.mjs → assets/models/<name>.json). 없으면 null → 코드 모델로
     model: (name, x, y, z, ry = 0, s = 1) => { const parts = KIT.parts(name); if (!parts) return null; const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.y = ry; g.scale.setScalar(s); for (const p of parts) { const m = new THREE.Mesh(p.geo, KIT.mat(p.key)); m.castShadow = true; m.receiveShadow = true; g.add(m); } cur.add(g); return g; },
     group: (fn, x = 0, y = 0, z = 0, ry = 0, rx = 0) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.set(rx, ry, 0, 'YXZ'); const prev = cur; cur.add(g); cur = g; fn(); cur = prev; return g; },
+    // v23: 흙더미(불규칙한 둔덕) — 반구를 늘리고 울퉁불퉁하게. 원뿔 흙더미는 실제와 달라 보여서
+    mound: (rx, rz, h, m, x, y, z, seed = 1) => { const g = new THREE.SphereGeometry(1, 40, 20, 0, Math.PI * 2, 0, Math.PI / 2); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const vx = P.getX(i), vy = P.getY(i), vz = P.getZ(i), a = Math.atan2(vz, vx); const n = 1 + 0.13 * Math.sin(a * 3 + seed) + 0.07 * Math.sin(a * 7 + seed * 2.3) + 0.05 * Math.sin(vy * 9 + a * 5 + seed); P.setXYZ(i, vx * rx * n, Math.pow(Math.max(vy, 0), 0.8) * h * (1 + 0.08 * Math.sin(a * 4 + seed * 1.7)), vz * rz * n); } g.computeVertexNormals(); return put(new THREE.Mesh(g, typeof m === 'string' ? M(m) : m), x, y, z); },
+    // v23: 파낸 흙벽(거친 면) — 칸을 잘게 나눈 상자에 작은 요철
+    rough: (w, h, d, m, x, y, z, amp = 0.05, seed = 1) => { const g = new THREE.BoxGeometry(w, h, d, Math.max(2, Math.round(w * 6)), Math.max(2, Math.round(h * 6)), Math.max(1, Math.round(d * 6))); const P = g.attributes.position; for (let i = 0; i < P.count; i++) { const vx = P.getX(i), vy = P.getY(i), vz = P.getZ(i); const n = amp * (Math.sin(vx * 7.1 + seed) * Math.cos(vy * 5.3 + seed * 1.3) + 0.6 * Math.sin(vx * 17 + vy * 13 + vz * 11 + seed * 2)); P.setXYZ(i, vx + (w < d ? n : 0), vy, vz + (w >= d ? n : 0)); } g.computeVertexNormals(); return put(new THREE.Mesh(g, typeof m === 'string' ? M(m) : m), x, y + h / 2, z); },
   };
   return K;
 }
@@ -282,22 +286,23 @@ const SCENES = {
     const broom = (bx, bz, r) => K.group(() => { K.rod([0.28, 1.0, 0.1], [0.55, 0.06, 0.42], 0.022, '--art-wood'); K.box(0.5, 0.08, 0.12, '--art-dark', 0.56, 0, 0.44, 0.5); }, bx, 0, bz, r);
     hz(K, H, '4-3', null, () => { person(K, 10.3, 0.2, { pose: 'walk', ry: Math.PI / 2 }); broom(10.3, 0.2, Math.PI / 2); },
       () => { person(K, 13.9, 3.1, { ry: -0.5 }); broom(13.9, 3.1, -0.5); }, { pos: [7.4, 2.4, 6.2], look: [11.2, 0.8, 0.2] });
-    // v22 4-4: 하수관을 묻는 도랑(깊이 2m, 폭 1.4m) — 관을 놓으려면 사람이 안에 들어간다(기본서 PDF 62쪽 상·하수도 관로 부설 중 토사 무너짐).
-    //  위험 = 흙막이 없이 수직으로 판 벽 + 벽의 금 + 벽 바로 위 흙더미, 안에서 관을 맞추는 사람 / 안전 = 같은 도랑에 흙막이(강판·띠장·버팀보), 흙더미는 멀리, 사다리·난간
+    // v23 4-4: 하수관을 묻을 도랑(깊이 2m, 폭 1.4m) 바닥을 삽으로 고르는 사람 — 공단 재해사례(2020.10 대구 달성 오수관로: "터파기 바닥면 고르기 작업 중 … 사면의 토사가 붕괴")·기본서 62쪽.
+    //  관 연결은 배관공 일이지만 바닥 고르기·정리는 처음 온 사람(보통인부)도 맡는 일. 위험 = 흙막이 없이 수직으로 판 벽 + 벽의 금 + 벽 바로 위 흙더미 / 안전 = 흙막이(강판·띠장·버팀보), 흙더미는 멀리, 사다리·난간
     const D = 2.0, X0 = 3.0, X1 = 10.0, Z0 = 2.4, Z1 = 3.8, ZM = (Z0 + Z1) / 2, XM = (X0 + X1) / 2, dirt = K.T(texSpeckle('art-dirt', 1, 2200, 0.2));
     K.box(X1 - X0, 0.05, Z1 - Z0, '--art-dirt-dark', XM, -D, ZM); K.box(X1 - X0 - 0.4, 0.12, 0.8, 'concrete:--art-tan', XM, -D + 0.05, ZM); // 바닥 + 모래 받침
-    K.box(X1 - X0, D, 0.12, dirt, XM, -D, Z0 - 0.06); K.box(X1 - X0, D, 0.12, dirt, XM, -D, Z1 + 0.06); K.box(0.12, D, Z1 - Z0, dirt, X0 - 0.06, -D, ZM); K.box(0.12, D, Z1 - Z0, dirt, X1 + 0.06, -D, ZM);
+    K.rough(X1 - X0, D, 0.12, dirt, XM, -D, Z0 - 0.06, 0.05, 1); K.rough(X1 - X0, D, 0.12, dirt, XM, -D, Z1 + 0.06, 0.05, 2); K.rough(0.12, D, Z1 - Z0, dirt, X0 - 0.06, -D, ZM, 0.05, 3); K.rough(0.12, D, Z1 - Z0, dirt, X1 + 0.06, -D, ZM, 0.05, 4); // v23 거친 흙벽
     const pipe = (px, py, pz, len) => K.group(() => K.cyl(0.3, len, 'concrete:--art-concrete', 0, -len / 2, 0, 22), px, py, pz, Math.PI / 2, Math.PI / 2);
-    pipe(4.6, -D + 0.47, ZM, 2.4); pipe(8.6, -D + 0.47, ZM, 2.4); pipe(6.6, 0.3, Z0 - 1.7, 2.4); // 놓은 관 둘 + 위에서 기다리는 관
+    pipe(6.6, 0.3, Z0 - 1.7, 2.4); pipe(4.0, 0.3, Z0 - 1.9, 2.4); // 위에서 기다리는 관 (아직 놓지 않음)
     const trench = (shored) => {
       person(K, 6.6, ZM, { ry: Math.PI / 2 + 0.4, pose: 'point' }, -D);
+      K.rod([6.35, -D + 0.95, ZM + 0.25], [5.75, -D + 0.08, ZM - 0.05], 0.025, '--art-wood'); K.box(0.26, 0.03, 0.3, 'steel', 5.72, -D + 0.07, ZM - 0.06, 0.4); // 바닥을 고르는 삽
       if (!shored) {
         for (const [x, y] of [[5.6, -0.6], [7.4, -1.0], [8.9, -0.5]]) K.box(0.9, 0.03, 0.03, '--art-dirt-dark', x, y, Z0 + 0.01).rotation.z = 0.5; // 벽의 금
-        K.cone(1.3, 1.1, dirt, 7.6, 0, Z0 - 0.9); K.cone(0.9, 0.8, dirt, 9.0, 0, Z0 - 0.8); // 벽 바로 위 흙더미
+        K.mound(1.9, 1.1, 1.0, dirt, 7.4, 0, Z0 - 1.05, 1); K.mound(1.2, 0.85, 0.7, dirt, 9.2, 0, Z0 - 0.85, 4); // 벽 바로 위 흙더미 (v23 둔덕)
       } else {
         for (const z of [Z0 + 0.04, Z1 - 0.04]) { K.box(X1 - X0 - 0.2, D - 0.1, 0.05, 'steel', XM, -D + 0.05, z); for (const y of [-0.55, -1.45]) K.box(X1 - X0 - 0.3, 0.18, 0.12, 'paint:--pbr-yellow', XM, y, z + (z < ZM ? 0.09 : -0.09)); }
         for (const x of [3.6, 5.2, 8.0, 9.5]) K.rod([x, -0.46, Z0 + 0.15], [x, -0.46, Z1 - 0.15], 0.07, 'paint:--pbr-yellow'); // 버팀보 (머리 위)
-        K.cone(1.3, 1.1, dirt, 7.6, 0, Z0 - 3.2); // 흙더미는 멀리
+        K.mound(1.9, 1.1, 1.0, dirt, 7.4, 0, Z0 - 3.4, 1); // 흙더미는 멀리
         K.rod([9.6, -D, Z1 - 0.25], [9.9, 1.0, Z1 - 0.15], 0.03, '--art-steel'); K.rod([9.6, -D, Z1 - 0.65], [9.9, 1.0, Z1 - 0.55], 0.03, '--art-steel');
         for (let y = -1.8; y < 0.9; y += 0.35) K.rod([9.6 + (y + D) * 0.1, y, Z1 - 0.25], [9.6 + (y + D) * 0.1, y, Z1 - 0.65], 0.02, '--art-steel'); // 사다리
         SF.guardrail(K, [X0, Z0 - 0.5], [X1, Z0 - 0.5]);

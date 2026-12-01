@@ -81,4 +81,5 @@ export const PAIR = {
 };
 // v15: 3D 장면에서 가까이 찍은 비교 그림이 있으면 그것을 (scene3d.js renderPairs 결과를 app.js 가 채움)
 export const PAIR3D = {};
-export const pair = (id) => (PAIR3D[id] ? `<img class="p3d" src="${PAIR3D[id]}" alt="">` : PAIR[id] ? PAIR[id]() : PAIR2[id] ? PAIR2[id]() : '');
+// v23: assets/real/ 그림은 3D 그림을 AI로 실사처럼 바꾼 것 → 모서리에 "AI" 표시 (만든 방법을 숨기지 않음)
+export const pair = (id) => (PAIR3D[id] ? `<img class="p3d" src="${PAIR3D[id]}" alt="">${PAIR3D[id].startsWith('assets/real/') ? '<em class="ai-tag" title="AI">AI</em>' : ''}` : PAIR[id] ? PAIR[id]() : PAIR2[id] ? PAIR2[id]() : '');
