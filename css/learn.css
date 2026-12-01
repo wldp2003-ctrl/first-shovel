@@ -1418,3 +1418,12 @@ span.tm-name { display: inline-flex; margin: 0; } span.tm-name b { font-size: 22
 /* 굵은 말 누르는 곳: 글줄은 그대로 두고 누르는 영역만 44px 로 넓힘 */
 .sit-k.tm-link { position: relative; }
 .sit-k.tm-link::after { content: ''; position: absolute; left: -8px; right: -8px; top: 50%; height: 44px; transform: translateY(-50%); min-width: 44px; }
+
+/* v23.3 앱 설치 안내 창 (js/learn/install.js) */
+.inst-dlg .inst-ic { width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: var(--brand, #FFC21A); color: var(--ink); border: 2px solid var(--ink); }
+.inst-dlg h2 { margin: 0; }
+.inst-dlg p { margin: 0; color: var(--ink-2); }
+.inst-steps { text-align: left; margin: 0; padding-left: 1.4em; display: grid; gap: var(--s2); font-size: 16px; line-height: 1.5; }
+.inst-share { display: flex; align-items: center; gap: var(--s2); color: var(--ink); font-size: 22px; }
+.inst-share b { width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; }
+.inst-dlg .btn { width: 100%; }

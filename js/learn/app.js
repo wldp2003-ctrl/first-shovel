@@ -10,6 +10,7 @@ import { sceneTbm, sceneScaffold, sceneLifting, sceneEquip, scenePour, sceneHot,
 import { renderMascot } from './mascot.js';
 import { makeTitle, APP_VERSION } from './title.js';
 import { LANGS, langOf } from './langs.js';
+import { runInstall, installed } from './install.js';
 
 // append(..., 조건 ? 요소 : null)에서 "null" 글자가 찍히지 않게
 if (!Element.prototype.append.__skipNull) {
@@ -972,14 +973,13 @@ const SFX = {
 function sfx(k, vol = 0.06) { if (UI.sound && SFX[k]) tone(SFX[k], vol); }
 function beep() { sfx('ok'); }
 
-/* ---------------- 홈 화면 추가 안내 (기초 1개 완료 뒤 한 번) ---------------- */
-let installEvt = null;
-window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvt = e; });
+/* ---------------- 앱 설치 안내 (v23.3: 지도 화면에 한 번, 버튼은 첫 화면 메뉴에 늘 있음 — install.js) ---------------- */
 function installTip() {
-  if (UI.installShown || lessonsDone() < 1 || window.matchMedia?.('(display-mode: standalone)').matches) return null;
-  const box = h('div', { class: 'install' }, ic('download'), h('div', {}, h('b', {}, t('install.title')), h('small', {}, installEvt ? t('install.text') : t('install.manual'))),
-    installEvt ? h('button', { class: 'btn', onclick: async () => { installEvt.prompt(); UI.installShown = true; saveUI(); box.remove(); } }, t('install.add')) : null,
-    h('button', { class: 'btn ghost', 'aria-label': t('install.close'), onclick: () => { UI.installShown = true; saveUI(); box.remove(); } }, t('install.close')));
+  if (UI.installShown || installed()) return null;
+  const done = () => { UI.installShown = true; saveUI(); box.remove(); };
+  const box = h('div', { class: 'install' }, ic('download'), h('div', {}, h('b', {}, t('install.title')), h('small', {}, t('install.text'))),
+    h('button', { class: 'btn', id: 'tipInstall', onclick: () => { done(); runInstall({ h, t, ic, toast }); } }, t('install.btn')),
+    h('button', { class: 'btn ghost', 'aria-label': t('install.close'), onclick: done }, t('install.close')));
   return box;
 }
 

@@ -1,6 +1,6 @@
 {
  "round": "1",
- "at": "2026-12-01T04:04:01.107Z",
+ "at": "2026-12-01T08:41:21.859Z",
  "screens": [
   {
    "file": "01_text_타이틀.png",
@@ -410,7 +410,7 @@
     {
      "sel": "small",
      "n": 14,
-     "t": "방금 찾은 위험: 운동화를 신은 사람"
+     "t": "방금 찾은 위험: 안전모를 안 쓴 사람"
     },
     {
      "sel": "small < act-opt",
@@ -551,7 +551,7 @@
    "file": "18_text_용어확인1.png",
    "name": "용어확인1",
    "mode": "text",
-   "hangul": 11,
+   "hangul": 12,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -683,7 +683,7 @@
    "file": "22_text_어떻게1.png",
    "name": "어떻게1",
    "mode": "text",
-   "hangul": 80,
+   "hangul": 81,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -697,8 +697,8 @@
     },
     {
      "sel": "small",
-     "n": 12,
-     "t": "방금 찾은 위험: 캡 없는 철근 끝"
+     "n": 13,
+     "t": "방금 찾은 위험: 덮개 없는 개구부"
     },
     {
      "sel": "small < act-opt",
@@ -869,7 +869,7 @@
    "file": "25_text_용어확인2.png",
    "name": "용어확인2",
    "mode": "text",
-   "hangul": 11,
+   "hangul": 14,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -1021,7 +1021,7 @@
     {
      "sel": "small",
      "n": 17,
-     "t": "방금 찾은 위험: 비계 아래로 지나가는 사람"
+     "t": "방금 찾은 위험: 작업대 위 안전대 안 건 사람"
     },
     {
      "sel": "small < act-opt",
@@ -1192,17 +1192,12 @@
    "file": "32_text_용어확인3.png",
    "name": "용어확인3",
    "mode": "text",
-   "hangul": 15,
+   "hangul": 12,
    "blocks": [
     {
      "sel": "span < tm-bub",
      "n": 7,
      "t": "어느 사진일까요?"
-    },
-    {
-     "sel": "b < tm-name",
-     "n": 6,
-     "t": "건설용 리프트"
     }
    ],
    "imgs": [],
@@ -1344,7 +1339,7 @@
    "file": "36_text_어떻게3.png",
    "name": "어떻게3",
    "mode": "text",
-   "hangul": 89,
+   "hangul": 94,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -1358,8 +1353,8 @@
     },
     {
      "sel": "small",
-     "n": 13,
-     "t": "방금 찾은 위험: 문이 열린 리프트"
+     "n": 18,
+     "t": "방금 찾은 위험: 신호수 없이 움직이는 지게차"
     },
     {
      "sel": "small < act-opt",
@@ -1560,7 +1555,7 @@
    "file": "39_text_용어확인4.png",
    "name": "용어확인4",
    "mode": "text",
-   "hangul": 12,
+   "hangul": 13,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -1990,7 +1985,7 @@
    "file": "50_text_어떻게5.png",
    "name": "어떻게5",
    "mode": "text",
-   "hangul": 89,
+   "hangul": 87,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -2004,8 +1999,8 @@
     },
     {
      "sel": "small",
-     "n": 16,
-     "t": "방금 찾은 위험: 전선에 가까운 펌프카 붐"
+     "n": 14,
+     "t": "방금 찾은 위험: 휜 동바리 아래 사람"
     },
     {
      "sel": "small < act-opt",
@@ -2303,7 +2298,7 @@
    "file": "57_text_어떻게6.png",
    "name": "어떻게6",
    "mode": "text",
-   "hangul": 88,
+   "hangul": 91,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -2317,8 +2312,8 @@
     },
     {
      "sel": "small",
-     "n": 13,
-     "t": "방금 찾은 위험: 불티 옆 페인트통"
+     "n": 16,
+     "t": "방금 찾은 위험: 측정 없이 맨홀에 들어감"
     },
     {
      "sel": "small < act-opt",
@@ -3214,7 +3209,7 @@
    "file": "70_text_가요멈춰요.png",
    "name": "가요멈춰요",
    "mode": "text",
-   "hangul": 65,
+   "hangul": 53,
    "blocks": [
     {
      "sel": "p.scene-ask.small < sw-head",
@@ -3222,9 +3217,9 @@
      "t": "위험하면 왼쪽(멈춰요), 안전하면 오른쪽(가요)으로 밀어요."
     },
     {
-     "sel": "b.sit-k.tm-link < sit",
-     "n": 6,
-     "t": "1리프트 운반구"
+     "sel": "p.sit < sw-sit",
+     "n": 12,
+     "t": "1지게차 가 짐을 싣고 움직여요."
     },
     {
      "sel": "p.sw-q < sw-sit",
@@ -3496,7 +3491,7 @@
     {
      "sel": "p.small.set-ver < card-lite",
      "n": 24,
-     "t": "첫 삽 v22.2 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
+     "t": "첫 삽 v23.2 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
     }
    ],
    "imgs": [],
@@ -4386,17 +4381,12 @@
    "file": "113_pic_용어확인3.png",
    "name": "용어확인3",
    "mode": "pic",
-   "hangul": 13,
+   "hangul": 12,
    "blocks": [
     {
      "sel": "span < tm-bub",
      "n": 7,
      "t": "어느 사진일까요?"
-    },
-    {
-     "sel": "b < tm-name",
-     "n": 6,
-     "t": "건설용 리프트"
     }
    ],
    "imgs": [],
@@ -4554,7 +4544,7 @@
    "file": "120_pic_용어확인4.png",
    "name": "용어확인4",
    "mode": "pic",
-   "hangul": 10,
+   "hangul": 11,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -5389,12 +5379,12 @@
    "file": "151_pic_가요멈춰요.png",
    "name": "가요멈춰요",
    "mode": "pic",
-   "hangul": 38,
+   "hangul": 37,
    "blocks": [
     {
-     "sel": "p.sit < sw-sit",
-     "n": 25,
-     "t": "크레인이 1철근 묶음 을 매달아 옮겨요. 근로자가 근처를 걸어요."
+     "sel": "b.sit-k.tm-link < sit",
+     "n": 6,
+     "t": "1리프트 운반구"
     },
     {
      "sel": "p.sw-q < sw-sit",
@@ -5650,7 +5640,7 @@
     {
      "sel": "p.small.set-ver < card-lite",
      "n": 24,
-     "t": "첫 삽 v23 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
+     "t": "첫 삽 v23.2 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
     }
    ],
    "imgs": [],
@@ -5850,15 +5840,15 @@
  "brokenImg": [],
  "axe": {},
  "timing": {
-  "fullRunsSec": 304,
+  "fullRunsSec": 309,
   "slow4g": {
-   "titleButtonsMs": 3807,
+   "titleButtonsMs": 3804,
    "openingMs": 1800,
    "backdropReadyMs": null,
    "backdrop": "still"
   },
   "wifi": {
-   "titleButtonsMs": 1901,
+   "titleButtonsMs": 1944,
    "openingMs": 1800,
    "backdropReadyMs": null,
    "backdrop": "still"
@@ -5874,19 +5864,19 @@
   {
    "mode": "text",
    "zone": "floor",
-   "ms": 4,
+   "ms": 5,
    "extraNext": 0
   },
   {
    "mode": "text",
    "zone": "scaffold",
-   "ms": 4,
+   "ms": 7,
    "extraNext": 0
   },
   {
    "mode": "text",
    "zone": "lifting",
-   "ms": 4,
+   "ms": 3,
    "extraNext": 0
   },
   {
@@ -5904,13 +5894,13 @@
   {
    "mode": "text",
    "zone": "hot",
-   "ms": 5,
+   "ms": 4,
    "extraNext": 0
   },
   {
    "mode": "pic",
    "zone": "tbm",
-   "ms": 4,
+   "ms": 5,
    "extraNext": 0
   },
   {
@@ -5934,7 +5924,7 @@
   {
    "mode": "pic",
    "zone": "equip",
-   "ms": 9,
+   "ms": 3,
    "extraNext": 0
   },
   {
@@ -5946,7 +5936,7 @@
   {
    "mode": "pic",
    "zone": "hot",
-   "ms": 3,
+   "ms": 5,
    "extraNext": 0
   }
  ],
@@ -5973,7 +5963,7 @@
     5
    ],
    "mode": "text",
-   "timeSec": 87
+   "timeSec": 103
   },
   "pic": {
    "sus": [

@@ -3,7 +3,8 @@
 // 색은 css/tokens.css 토큰만. 글자 크기 설정은 #app 의 zoom, 움직임 줄이기는 html.rm 클래스.
 
 import { LANGS, langOf } from './langs.js';
-export const APP_VERSION = 'v23.2';
+import { runInstall, installed } from './install.js';
+export const APP_VERSION = 'v23.3';
 
 export function makeTitle(ctx) {
   const { h, t, ic, icon, sapi, logoMark, renderMascot } = ctx;
@@ -64,6 +65,7 @@ export function makeTitle(ctx) {
         main,
         row('ttHow', 'help', t('title.how'), () => howTo(() => showTitle())),
         row('ttSet', 'settings', t('title.settings'), () => settings(() => showTitle())),
+        installed() ? null : row('ttInstall', 'download', t('install.btn'), () => runInstall(ctx)),
         h('div', { class: 'tt-small' },
           h('button', { class: 'btn ghost', id: 'ttRecord', onclick: () => { ctx.tap(); ctx.go('record'); } }, ic('record', { size: 20 }), h('span', {}, t('title.record'))),
           h('button', { class: 'btn ghost', id: 'ttCredits', onclick: () => { ctx.tap(); info(() => showTitle()); } }, ic('worker', { size: 20 }), h('span', {}, t('title.credits'))),
