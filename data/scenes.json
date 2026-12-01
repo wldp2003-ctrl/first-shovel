@@ -1,6 +1,6 @@
 {
  "version": "v13",
- "updated": "2026-11-28",
+ "updated": "2026-12-02",
  "note": "장면 위 좌표는 그림 viewBox(0~400, 0~300) 기준. r 30 = 휴대전화 390px 폭에서 지름 약 54px(48px 이상). 그림을 실제 사진으로 바꾸면 image와 좌표만 다시 찍는다. 문장은 {t, src, status} — v11.1 근거 규칙 그대로",
  "hazardTypes": {
   "fall": "떨어짐",
@@ -1161,91 +1161,6 @@
       "stand"
      ],
      "diffPart": "동바리 하나"
-    },
-    {
-     "id": "5-4",
-     "type": "shock",
-     "area": {
-      "x": 362,
-      "y": 50,
-      "r": 30
-     },
-     "bad": "boomBad",
-     "good": "boomGood",
-     "act": "stop",
-     "name": {
-      "t": "전선에 가까운 펌프카 붐",
-      "src": [
-       "rule-335",
-       "rule-322"
-      ],
-      "status": "원문확인"
-     },
-     "line": {
-      "t": "붐이 전선 가까이 가면 멈추고 알려요",
-      "src": [
-       "rule-335",
-       "rule-322",
-       "std-c19",
-       "kb-p7"
-      ],
-      "status": "원문확인"
-     },
-     "situation": {
-      "t": "**펌프카** 붐 위로 현장 옆 도로의 **전선**이 지나가요.",
-      "src": [
-       "rule-322",
-       "std-c19"
-      ],
-      "status": "원문확인"
-     },
-     "iconStrip": [
-      "worker",
-      "boom",
-      "stand"
-     ],
-     "diffPart": "붐을 편 방향"
-    },
-    {
-     "id": "5-5",
-     "type": "suffocate",
-     "area": {
-      "x": 60,
-      "y": 200,
-      "r": 30
-     },
-     "bad": "curingBad",
-     "good": "curingGood",
-     "act": "away",
-     "name": {
-      "t": "숯탄 난로를 피운 양생 천막에 들어가는 사람",
-      "src": [
-       "std-c18",
-       "kb-p93"
-      ],
-      "status": "원문확인"
-     },
-     "line": {
-      "t": "난로 피운 양생 천막엔 허가 없이 들어가지 않아요",
-      "src": [
-       "std-c18",
-       "kb-p93"
-      ],
-      "status": "원문확인"
-     },
-     "situation": {
-      "t": "콘크리트를 굳히려고 천막 안에 **숯탄 난로**를 피웠어요.",
-      "src": [
-       "std-c18"
-      ],
-      "status": "원문확인"
-     },
-     "iconStrip": [
-      "worker",
-      "fire",
-      "enter"
-     ],
-     "diffPart": "난로 대신 열풍기, 사람이 천막 밖인지"
     }
    ],
    "safe": [

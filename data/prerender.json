@@ -1885,9 +1885,7 @@
    "variants": [
     {
      "on": [
-      "5-1",
-      "5-4",
-      "5-5"
+      "5-1"
      ],
      "img": "assets/scenes/pour/v0.webp",
      "areas": {
@@ -1895,115 +1893,6 @@
        "5-1": {
         "x": 140,
         "y": 175,
-        "r": 30
-       },
-       "5-5": {
-        "x": 47,
-        "y": 179,
-        "r": 30
-       },
-       "5-4": {
-        "x": 391,
-        "y": 109,
-        "r": 30
-       }
-      },
-      "safe": {
-       "5-s1": {
-        "x": 291,
-        "y": 189,
-        "r": 30
-       }
-      }
-     }
-    },
-    {
-     "on": [
-      "5-1",
-      "5-4"
-     ],
-     "img": "assets/scenes/pour/v1.webp",
-     "areas": {
-      "hazards": {
-       "5-1": {
-        "x": 140,
-        "y": 175,
-        "r": 30
-       },
-       "5-5": {
-        "x": 47,
-        "y": 179,
-        "r": 30
-       },
-       "5-4": {
-        "x": 391,
-        "y": 109,
-        "r": 30
-       }
-      },
-      "safe": {
-       "5-s1": {
-        "x": 291,
-        "y": 189,
-        "r": 30
-       }
-      }
-     }
-    },
-    {
-     "on": [
-      "5-1",
-      "5-5"
-     ],
-     "img": "assets/scenes/pour/v2.webp",
-     "areas": {
-      "hazards": {
-       "5-1": {
-        "x": 140,
-        "y": 175,
-        "r": 30
-       },
-       "5-5": {
-        "x": 47,
-        "y": 179,
-        "r": 30
-       },
-       "5-4": {
-        "x": 391,
-        "y": 109,
-        "r": 30
-       }
-      },
-      "safe": {
-       "5-s1": {
-        "x": 291,
-        "y": 189,
-        "r": 30
-       }
-      }
-     }
-    },
-    {
-     "on": [
-      "5-4",
-      "5-5"
-     ],
-     "img": "assets/scenes/pour/v3.webp",
-     "areas": {
-      "hazards": {
-       "5-1": {
-        "x": 140,
-        "y": 175,
-        "r": 30
-       },
-       "5-5": {
-        "x": 47,
-        "y": 179,
-        "r": 30
-       },
-       "5-4": {
-        "x": 391,
-        "y": 109,
         "r": 30
        }
       },
@@ -2042,66 +1931,6 @@
      "real": {
       "bad": "assets/real/pour/5-1-bad.webp",
       "good": "assets/real/pour/5-1-good.webp",
-      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
-      "checked": "2026-12-01"
-     }
-    },
-    "5-5": {
-     "bad": "assets/scenes/pour/5-5-bad.webp",
-     "good": "assets/scenes/pour/5-5-good.webp",
-     "meta": {
-      "focus": {
-       "x": 42.8,
-       "y": 47.7,
-       "r": 25.3
-      },
-      "marks": [
-       {
-        "x": 42.8,
-        "y": 44.3
-       }
-      ],
-      "diff": {
-       "x": 42.8,
-       "y": 47.7,
-       "r": 13.8
-      }
-     },
-     "real": {
-      "bad": "assets/real/pour/5-5-bad.webp",
-      "good": "assets/real/pour/5-5-good.webp",
-      "via": "Google Gemini (사용자 계정, Aside 브라우저)",
-      "checked": "2026-12-01"
-     }
-    },
-    "5-4": {
-     "bad": "assets/scenes/pour/5-4-bad.webp",
-     "good": "assets/scenes/pour/5-4-good.webp",
-     "meta": {
-      "focus": {
-       "x": 64.1,
-       "y": 56.1,
-       "r": 9.6
-      },
-      "marks": [
-       {
-        "x": 64.4,
-        "y": 72.8
-       },
-       {
-        "x": 34.6,
-        "y": 26.1
-       }
-      ],
-      "diff": {
-       "x": 64.1,
-       "y": 56.1,
-       "r": 9
-      }
-     },
-     "real": {
-      "bad": "assets/real/pour/5-4-bad.webp",
-      "good": "assets/real/pour/5-4-good.webp",
       "via": "Google Gemini (사용자 계정, Aside 브라우저)",
       "checked": "2026-12-01"
      }
