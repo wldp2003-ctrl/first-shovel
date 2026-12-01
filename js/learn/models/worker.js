@@ -98,8 +98,16 @@ export function makeWorker(THREE, M, o = {}, RB = null) {
     g.updateMatrixWorld(true);
     const a = new THREE.Vector3(); dring.getWorldPosition(a); g.worldToLocal(a);
     const b = new THREE.Vector3(...o.hook), len = a.distanceTo(b);
-    const rope = add(new THREE.CylinderGeometry(0.012, 0.012, len, 6), 'fabric:orange', 0, 0, 0); rope.position.copy(a).add(b).multiplyScalar(0.5); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
+    const rope = add(new THREE.CylinderGeometry(0.016, 0.016, len, 6), 'fabric:orange', 0, 0, 0); rope.position.copy(a).add(b).multiplyScalar(0.5); rope.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
     const hk = add(new THREE.TorusGeometry(0.03, 0.01, 6, 12, Math.PI * 1.6), 'steel', b.x, b.y, b.z); hk.rotation.y = Math.PI / 2;
+  }
+  // v23.4 안전대는 찼지만 고리를 안 건 모습: 죔줄이 등 D링에서 오른쪽 허리로 늘어지고 고리가 허벅지 옆에 매달림
+  if (o.harness && o.hookLoose && dring) {
+    g.updateMatrixWorld(true);
+    const a = new THREE.Vector3(); dring.getWorldPosition(a); g.worldToLocal(a);
+    const pts = [a, a.clone().add(new THREE.Vector3(0.2, -0.22, 0.02)), a.clone().add(new THREE.Vector3(0.27, -0.62, 0.1))];
+    for (let i = 0; i < 2; i++) { const A = pts[i], B = pts[i + 1]; const r = add(new THREE.CylinderGeometry(0.016, 0.016, A.distanceTo(B), 6), 'fabric:orange', 0, 0, 0); r.position.copy(A).add(B).multiplyScalar(0.5); r.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), B.clone().sub(A).normalize()); }
+    const hk = add(new THREE.TorusGeometry(0.045, 0.012, 6, 12, Math.PI * 1.6), 'steel', pts[2].x, pts[2].y - 0.04, pts[2].z); hk.rotation.y = Math.PI / 2;
   }
   if (pose === 'lie') { g.rotation.z = Math.PI / 2; g.position.y = 0.18; }
   return g;
