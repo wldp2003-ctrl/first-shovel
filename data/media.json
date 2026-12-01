@@ -339,6 +339,77 @@
    "author": "첫 삽 프로젝트",
    "license": "자체 제작",
    "reference": "치수 근거: 위험기계·기구 안전인증 고시 [별표 3] (sources.json hoist-b3-*), 형태는 제조사·공공 자료를 모양만 참고(이미지 사용 없음) — docs/모델_치수.md, art/spec/참고링크.md"
+  },
+  {
+   "id": "real-pairs",
+   "kind": "AI 실사 변환 그림 (원본: 첫 삽 3D 그림을 같은 구도로 변환)",
+   "file": "assets/real/",
+   "ids": [
+    {
+     "id": "4-4",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "4-3",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "4-1",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "4-2",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "3-1",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "0-3",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "1-1",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "1-2",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "1-4",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "1-5",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "2-1",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    },
+    {
+     "id": "2-2",
+     "via": "Google Gemini (사용자 계정, Aside 브라우저)",
+     "checked": "2026-12-01"
+    }
+   ],
+   "author": "첫 삽 프로젝트 (AI 도구 사용)",
+   "license": "자체 제작 3D를 입력으로 AI가 변환한 결과. 도구별 이용 조건: FLUX.1 Kontext [dev] 비상업 라이선스(출력물 사용 가능) / Google Gemini 이용약관",
+   "people": "AI가 만든 인물(실존 인물 아님)",
+   "reference": "프롬프트: tools/realify/prompts.mjs · 사람 검수: art/real/review.json · 앱 그림 왼쪽 아래 \"AI\" 표시"
   }
  ]
 }
