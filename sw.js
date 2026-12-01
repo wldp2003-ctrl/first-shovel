@@ -16,7 +16,7 @@ self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then(async (c) => {
     await c.addAll(CORE);
     try { const m = await (await fetch('./data/terms.json')).json(); await c.addAll(['./data/terms.json', ...new Set(Object.values(m.terms).map((x) => './' + x.img))]); } catch {} // v22 현장 말 사진
-    try { const m = await (await fetch('./data/prerender.json')).json(); const list = [...new Set(JSON.stringify(m).match(/assets\/scenes\/[^"]+/g) || [])].map((x) => './' + x); await c.addAll(list); } catch {}
+    try { const m = await (await fetch('./data/prerender.json')).json(); const list = [...new Set(JSON.stringify(m).match(/assets\/(?:scenes|real)\/[^"]+/g) || [])].map((x) => './' + x); await c.addAll(list); } catch {}
   }).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
