@@ -1521,6 +1521,8 @@ async function boot() {
   const hs = location.hash.replace('#', '');
   // v20: 주소에 화면이 있으면 그 화면, 아니면 타이틀 화면(메인 메뉴)
   if (['home', 'review', 'record'].includes(hs)) go(hs);
+  // v23.6: 처음 실행이면 인트로 영상(약 8초, 건너뛰기) 뒤 타이틀. 동작 줄이기면 건너뜀
+  else if (!UI.cineDone && !reduceMotion()) { UI.cineDone = true; saveUI(); TITLE.intro(); }
   else TITLE.showTitle({ fromOpening: true });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }

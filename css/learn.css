@@ -1427,3 +1427,106 @@ span.tm-name { display: inline-flex; margin: 0; } span.tm-name b { font-size: 22
 .inst-share { display: flex; align-items: center; gap: var(--s2); color: var(--ink); font-size: 22px; }
 .inst-share b { width: 40px; height: 40px; display: grid; place-items: center; border: 2px solid var(--ink); border-radius: 8px; }
 .inst-dlg .btn { width: 100%; }
+
+/* ===== v23.6 처음 실행 인트로 영상 (cine.js) ===== */
+.cine { position: fixed; inset: 0; z-index: 60; background: var(--asphalt); color: var(--bg); overflow: hidden; font-family: var(--font); opacity: 0; transition: opacity .35s; }
+.cine.in { opacity: 1; }
+.cine.out { opacity: 0; transition: opacity .45s ease-in; pointer-events: none; }
+.cn-shot { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; display: flex; align-items: center; justify-content: center; }
+.cine[data-s="1"] .s1, .cine[data-s="3"] .s3, .cine[data-s="4"] .s4 { opacity: 1; }
+/* ①② 현장 전체 → 깃발 쪽으로 다가감 */
+.cn-stage { position: relative; width: min(100vw, calc(82vh * var(--ar, .885))); transform-origin: 50% 58%; }
+.cn-stage img { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.cine[data-s="1"] .cn-stage { animation: cnPush 4.2s cubic-bezier(.25, .1, .25, 1) both; }
+@keyframes cnPush { from { transform: scale(1.45) translateY(-6%) rotate(-2deg); filter: brightness(.55); } 30% { filter: brightness(1); } to { transform: scale(1.02) translateY(1%); } }
+.cn-pin { position: absolute; transform: translate(-50%, -100%) scale(0); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cn-pin b { width: 34px; height: 34px; border-radius: 50%; background: var(--brand); color: var(--asphalt); border: 3px solid var(--asphalt); display: grid; place-items: center; font: 900 16px var(--font); box-shadow: 0 0 0 6px color-mix(in srgb, var(--brand) 35%, transparent); }
+.cn-pin i { font-style: normal; font: 800 12px var(--font); background: var(--asphalt); color: var(--bg); padding: 2px 7px; border-radius: var(--r-full); white-space: nowrap; }
+.cine.pins .cn-pin { animation: cnPin .45s calc(var(--k) * .2s) cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes cnPin { from { transform: translate(-50%, -60%) scale(0); } to { transform: translate(-50%, -100%) scale(1); } }
+/* ③ 위험 → 안전 */
+.cn-blur { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(14px) brightness(.45); }
+.cn-frame { position: relative; width: 100%; aspect-ratio: 540 / 372; overflow: hidden; box-shadow: 0 0 0 3px var(--brand), 0 12px 40px rgba(0, 0, 0, .6); }
+.cn-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform-origin: var(--fx) var(--fy); }
+.cine[data-s="3"] .cn-frame img { animation: cnZoom 2.6s ease-out both; }
+.cine[data-s="3"] .cn-frame { animation: pop .35s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes cnZoom { from { transform: scale(1); } to { transform: scale(1.18); } }
+.cn-good { clip-path: inset(0 100% 0 0); }
+.cine.fixed .cn-good { clip-path: inset(0 0 0 0); transition: clip-path .55s cubic-bezier(.6, 0, .3, 1); }
+.cn-warn, .cn-ok { position: absolute; z-index: 1; left: var(--fx); top: var(--fy); width: 60px; height: 60px; margin: -30px 0 0 -30px; border: 3px solid var(--bg); border-radius: 50%; display: grid; place-items: center; font: 900 36px var(--font-head); color: var(--bg); opacity: 0; }
+.cn-warn { left: var(--mx); top: var(--my); width: 48px; height: 48px; margin: -24px 0 0 -24px; font-size: 30px; background: var(--danger); box-shadow: 0 0 0 0 var(--danger); }
+.cn-beam { position: absolute; left: var(--mx); top: var(--my); bottom: 0; width: 30%; transform: translateX(-50%); background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--danger) 45%, transparent) 0 10px, color-mix(in srgb, var(--danger) 20%, transparent) 10px 20px); border-left: 2px dashed var(--danger); border-right: 2px dashed var(--danger); opacity: 0; }
+.cine[data-s="3"]:not(.fixed) .cn-beam { animation: cnBeam 1s .35s ease-in-out infinite alternate both; }
+@keyframes cnBeam { from { opacity: .35; } to { opacity: .9; } }
+.cine[data-s="3"]:not(.fixed) .cn-warn { animation: cnWarn .9s .25s ease-out infinite both; }
+@keyframes cnWarn { 0% { opacity: 0; transform: scale(.4); } 25% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 0 0 color-mix(in srgb, var(--danger) 70%, transparent); } 100% { opacity: 1; transform: scale(1); box-shadow: 0 0 0 34px transparent; } }
+.cn-ok { background: var(--safe); }
+.cine.fixed .cn-ok { animation: cnStamp .45s .4s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes cnStamp { from { opacity: 0; transform: scale(2.4) rotate(-20deg); } to { opacity: 1; transform: none; } }
+.cn-tape { position: absolute; z-index: 2; top: 0; bottom: 0; left: 0; width: 34px; background: var(--stripe); box-shadow: 0 0 18px rgba(0, 0, 0, .5); transform: translateX(-60px); }
+.cine.fixed .cn-tape { transform: translateX(calc(100vw + 40px)); transition: transform .55s cubic-bezier(.6, 0, .3, 1); }
+/* ④ 로고 */
+.s4 { flex-direction: column; gap: 10px; text-align: center; padding: 0 24px; background: radial-gradient(circle at 50% 42%, var(--asphalt-2), var(--asphalt) 70%); }
+.cn-logo { position: relative; width: 150px; height: 150px; border-radius: 50%; background: var(--brand); display: grid; place-items: center; border: 5px solid var(--bg); }
+.cine[data-s="4"] .cn-logo { animation: cnDrop .55s cubic-bezier(.5, 0, .75, 0) both; }
+@keyframes cnDrop { from { transform: translateY(-70vh) rotate(-25deg); } to { transform: none; } }
+.cine[data-s="4"] .s4 { animation: cnShake .4s .55s both; }
+@keyframes cnShake { 20% { transform: translate(-7px, 4px); } 40% { transform: translate(6px, -5px); } 60% { transform: translate(-4px, 3px); } 80% { transform: translate(2px, -1px); } }
+.cn-dust { position: absolute; left: 50%; bottom: 8px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--art-dirt); opacity: 0; }
+.cine[data-s="4"] .cn-dust { animation: cnDust .75s .55s ease-out both; }
+@keyframes cnDust { 0% { opacity: 1; transform: translate(-50%, 0) rotate(var(--a)) translateY(0); } 100% { opacity: 0; transform: translate(-50%, 0) rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(.4); } }
+.cn-name { font: 400 64px/1.1 var(--font-head); letter-spacing: 8px; color: var(--brand); margin-top: 8px; }
+.cn-name span { display: inline-block; }
+.cine[data-s="4"] .cn-name span { animation: cnLetter .4s calc(.75s + var(--k) * .14s) cubic-bezier(.3, 1.7, .5, 1) both; }
+@keyframes cnLetter { from { opacity: 0; transform: scale(2.6) translateY(-10px); } to { opacity: 1; transform: none; } }
+.cn-sub { margin: 0; font: 700 16px var(--font); color: var(--on-asphalt-2); }
+.cine[data-s="4"] .cn-sub { animation: rise .4s 1.3s both; }
+.cn-steps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin-top: 6px; }
+.cn-steps span { font: 800 14px var(--font); padding: 6px 12px; border-radius: var(--r-full); background: var(--asphalt-2); color: var(--bg); border: 2px solid var(--brand); }
+.cn-steps span:not(:last-child)::after { content: '→'; margin-left: 8px; color: var(--brand); }
+.cine[data-s="4"] .cn-steps span { animation: pop .3s calc(1.55s + var(--k) * .18s) cubic-bezier(.3, 1.6, .5, 1) both; }
+/* 공통: 영화 띠·자막·테이프 넘김·건너뛰기 */
+.cn-bar { position: absolute; left: 0; right: 0; height: 9vh; background: #000; z-index: 3; transition: transform .5s cubic-bezier(.2, .7, .2, 1); }
+.cn-bar.top { top: 0; transform: translateY(-100%); } .cn-bar.bot { bottom: 0; transform: translateY(100%); }
+.cine.in .cn-bar { transform: none; }
+.cine[data-s="4"] .cn-bar { transform: translateY(-100%); } .cine[data-s="4"] .cn-bar.bot { transform: translateY(100%); }
+.cn-vig { position: absolute; inset: 0; z-index: 2; pointer-events: none; background: radial-gradient(ellipse at center, transparent 55%, rgba(0, 0, 0, .45)); }
+.cn-cap { position: absolute; left: 16px; right: 16px; bottom: calc(9vh + 22px); z-index: 4; text-align: center; font: 800 20px/1.35 var(--font); color: var(--bg); text-shadow: 0 2px 0 var(--asphalt), 0 0 12px rgba(0, 0, 0, .8); opacity: 0; }
+.cn-cap.on { animation: cnCap .45s cubic-bezier(.2, .8, .2, 1) both; }
+.cn-cap.big { font: 400 30px/1.25 var(--font-head); color: var(--brand); }
+.cn-cap.warn { color: var(--bg); } .cn-cap.warn::before { content: '⚠ '; color: var(--brand); }
+.cn-cap.safe { color: var(--bg); }
+@keyframes cnCap { from { opacity: 0; transform: translateY(14px); letter-spacing: 4px; } to { opacity: 1; transform: none; } }
+.cn-wipe { position: absolute; inset: -20% -60%; z-index: 5; background: var(--stripe); transform: translateX(-120%) skewX(-12deg); pointer-events: none; }
+.cine.wiping .cn-wipe { animation: cnWipe .5s cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes cnWipe { 0% { transform: translateX(-120%) skewX(-12deg); } 50% { transform: translateX(0) skewX(-12deg); } 100% { transform: translateX(120%) skewX(-12deg); } }
+.cn-skip { position: absolute; z-index: 6; top: calc(var(--sat, 0px) + 9vh + 10px); right: 12px; display: flex; gap: 6px; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--r-full); border: 2px solid var(--bg); background: rgba(0, 0, 0, .45); color: var(--bg); font: 800 15px var(--font); cursor: pointer; }
+.cn-skip b { font-size: 11px; letter-spacing: -2px; }
+.cine[data-s="4"] .cn-skip { top: calc(var(--sat, 0px) + 14px); }
+
+/* ===== v23.6 타이틀 화면: 깃발 표시·하는 일 3단계·시작 버튼 반짝임 ===== */
+.tt-stage { position: absolute; left: 50%; top: 50%; width: min(100%, calc(86vh * var(--ar, .885))); transform: translate(-50%, -50%); transition: opacity .6s; }
+.tt-stage .tt-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; }
+.tt-bg:not(.live) .tt-stage { animation: ttdrift2 30s ease-in-out infinite alternate; }
+@keyframes ttdrift2 { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-53%, -50%) scale(1.08); } }
+.tt-bg.live .tt-stage { opacity: 0; }
+.tt-bg .tt-stage .tt-still { animation: none; }
+.tt-pin { position: absolute; width: 26px; height: 26px; margin: -30px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--brand); border: 2px solid var(--asphalt); display: grid; place-items: center; }
+.tt-pin::after { content: '!'; transform: rotate(45deg); font: 900 14px var(--font); color: var(--asphalt); }
+.tt-pin.done { background: var(--safe); } .tt-pin.done::after { content: '✓'; color: var(--bg); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.rm) .tt-pin:not(.done) { animation: ttPin 2.4s calc(var(--k) * .35s) ease-in-out infinite; }
+  html:not(.rm) .tt-main { position: relative; overflow: hidden; animation: ttGlow 2s ease-in-out infinite; }
+  html:not(.rm) .tt-main::after { content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .55), transparent); animation: ttShine 3s 1s ease-in-out infinite; pointer-events: none; }
+}
+@keyframes ttPin { 0%, 70%, 100% { transform: rotate(-45deg) translate(0, 0); box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 60%, transparent); } 80% { transform: rotate(-45deg) translate(3px, -3px); } 90% { box-shadow: 0 0 0 10px transparent; } }
+@keyframes ttGlow { 50% { box-shadow: var(--card-shadow), 0 0 0 6px color-mix(in srgb, var(--brand) 40%, transparent); } }
+@keyframes ttShine { 0% { left: -60%; } 40%, 100% { left: 130%; } }
+.tt-head { flex-wrap: wrap; }
+.tt-steps { display: flex; gap: 4px; flex-wrap: nowrap; flex-basis: 100%; margin-top: -4px; }
+.tt-steps span { display: inline-flex; align-items: center; gap: 4px; font: 800 12px var(--font); padding: 3px 9px 3px 4px; border-radius: var(--r-full); background: var(--asphalt); color: var(--bg); }
+.tt-steps span i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); color: var(--asphalt); display: grid; place-items: center; font-size: 11px; }
+html.rm .cine * { animation-duration: 0s !important; transition: none !important; }
+
+.tt-replay { position: absolute; z-index: 3; top: calc(var(--sat) + var(--s3)); left: var(--s4); display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px 0 8px; border-radius: var(--r-full); border: 2px solid var(--ink); background: var(--bg); color: var(--ink); font: 800 14px var(--font); box-shadow: var(--card-shadow); cursor: pointer; }
+.tt-head .tt-logo { flex: 1 1 0; min-width: 0; }

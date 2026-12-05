@@ -4,7 +4,8 @@
 
 import { LANGS, langOf } from './langs.js';
 import { runInstall, installed } from './install.js';
-export const APP_VERSION = 'v23.5';
+import { playCine } from './cine.js';
+export const APP_VERSION = 'v23.6';
 
 export function makeTitle(ctx) {
   const { h, t, ic, icon, sapi, logoMark, renderMascot } = ctx;
@@ -56,11 +57,16 @@ export function makeTitle(ctx) {
       h('span', { class: 'tt-ic' }, ic(name, { size: ctx.isPic() ? 32 : 26 })), h('span', { class: 'tt-t' }, h('b', {}, label)), sayMini(label));
     const v = h('main', { id: 'view', class: 'title-screen' + (ctx.isPic() ? ' pic' : '') },
       bg, h('div', { class: 'tt-fade', 'aria-hidden': 'true' }),
+      rm() ? null : h('button', { class: 'tt-replay', id: 'ttReplay', 'aria-label': t('title.replay'), onclick: () => { ctx.tap(); intro(); } }, ic('play', { size: 18 }), h('span', {}, t('title.replay'))),
       h('button', { class: 'tt-lang', id: 'ttLang', 'aria-label': t('i18n.pick'), onclick: () => { ctx.tap(); langPage(() => showTitle()); } }, ic('globe', { size: 22 }), h('span', {}, langOf(ctx.getLang()).name)),
       h('header', { class: 'tt-head' },
         h('div', { class: 'tt-logo' }, h('span', { class: 'tt-mark', html: logoMark({ size: 64 }) }),
-          h('div', {}, h('h1', { class: 'tt-name' }, t('app.name')), h('p', { class: 'tt-sub' }, t('title.sub')))),
-        h('span', { class: 'tt-mascot', html: renderMascot({ pose: 'wave', face: 'joy', size: 92, cls: 'm-blink' }) })),
+          h('div', {}, h('h1', { class: 'tt-name' }, t('app.name')), h('p', { class: 'tt-sub' }, t('title.sub')),
+            // v23.6: 무엇을 하는 앱인지 한눈에 — 걷고 → 찾고 → 카드
+          )),
+        h('span', { class: 'tt-mascot', html: renderMascot({ pose: 'wave', face: 'joy', size: 92, cls: 'm-blink' }) }),
+        // v23.6: 무엇을 하는 앱인지 한눈에 — 걷고 → 찾고 → 카드
+        h('div', { class: 'tt-steps', id: 'ttSteps' }, ['f1', 'f2', 'f3'].map((k, i) => h('span', {}, h('i', {}, String(i + 1)), t('title.' + k))))),
       h('nav', { class: 'tt-menu', 'aria-label': t('title.menu') },
         main,
         row('ttHow', 'help', t('title.how'), () => howTo(() => showTitle())),
@@ -82,7 +88,16 @@ export function makeTitle(ctx) {
   // 느린 통신(2G·3G) 또는 데이터 절약 모드면 3D 를 받지 않음 (자동일 때)
   function slowNet() { const c = navigator.connection; return !!c && (c.saveData || /(^|-)2g|3g/.test(c.effectiveType || '')); }
   function lowEnd() { const n = navigator.hardwareConcurrency || 8, m = navigator.deviceMemory || 8; return n <= 4 && m <= 3; }
-  function still(bg) { const src = ctx.PRE?.map?.sm || 'assets/scenes/map-sm.webp'; bg.dataset.kind = 'still'; if (src) bg.append(h('img', { class: 'tt-still', src, alt: '' })); }
+  // v23.6: 미리 렌더링 지도 위에 구역 깃발(!)을 얹음 — 끝낸 구역은 초록 체크. 그림과 같은 비율 상자에 넣어 위치를 맞춤
+  function still(bg) {
+    const M = ctx.PRE?.map, src = M?.sm || 'assets/scenes/map-sm.webp'; bg.dataset.kind = 'still';
+    if (!src) return;
+    const SC = ctx.SC, S = ctx.S;
+    const pins = (M?.pins || []).slice(0, SC?.scenes.length || 0).map((p, k) => h('span', { class: 'tt-pin' + (S.scenes?.[SC.scenes[k].id]?.best ? ' done' : ''), style: `left:${p.x}%;top:${p.y}%;--k:${k}` }));
+    bg.append(h('div', { class: 'tt-stage', style: `aspect-ratio:${M?.w || 1080}/${M?.h || 1220};--ar:${(M?.w || 1080) / (M?.h || 1220)}` }, h('img', { class: 'tt-still', src, alt: '' }), ...pins));
+  }
+  // v23.6: 인트로 영상 (처음 실행 때 app.js 가 부름, 타이틀의 "인트로 다시 보기")
+  async function intro() { stopBg(); await playCine(ctx); showTitle({ fromOpening: true }); }
   // 미리 렌더링 이미지를 바로 깔고(오프닝에서 이어지는 장면), 3D 가 준비되면 0.6초 동안 바꿔 끼움
   async function mountBg(bg) {
     still(bg);
@@ -380,5 +395,5 @@ export function makeTitle(ctx) {
     } catch {}
   }
 
-  return { langPage, showTitle, about, pickMode, howTo, settings, info, stopBg, hasRecord };
+  return { intro, langPage, showTitle, about, pickMode, howTo, settings, info, stopBg, hasRecord };
 }
