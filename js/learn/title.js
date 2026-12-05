@@ -4,8 +4,7 @@
 
 import { LANGS, langOf } from './langs.js';
 import { runInstall, installed } from './install.js';
-import { playCine } from './cine.js';
-export const APP_VERSION = 'v23.7';
+export const APP_VERSION = 'v23.8';
 
 export function makeTitle(ctx) {
   const { h, t, ic, icon, sapi, logoMark, renderMascot } = ctx;
@@ -55,9 +54,8 @@ export function makeTitle(ctx) {
       sayMini(startTxt + (rec ? '. ' + progressLine() : '')), ic('next'));
     const row = (id, name, label, fn) => h('button', { class: 'btn big tt-btn', id, 'aria-label': label, onclick: () => { ctx.tap(); fn(); } },
       h('span', { class: 'tt-ic' }, ic(name, { size: ctx.isPic() ? 32 : 26 })), h('span', { class: 'tt-t' }, h('b', {}, label)), sayMini(label));
-    const v = h('main', { id: 'view', class: 'title-screen' + (ctx.isPic() ? ' pic' : '') },
+    const v = h('main', { id: 'view', class: 'title-screen' + (ctx.isPic() ? ' pic' : '') + (fromOpening ? ' enter' : '') }, // v23.8: 오프닝 뒤 타이틀이 차례로 조립되듯 등장
       bg, h('div', { class: 'tt-fade', 'aria-hidden': 'true' }),
-      h('button', { class: 'tt-replay', id: 'ttReplay', 'aria-label': t('title.replay'), onclick: () => { ctx.tap(); intro(); } }, ic('play', { size: 18 }), h('span', {}, t('title.replay'))),
       h('button', { class: 'tt-lang', id: 'ttLang', 'aria-label': t('i18n.pick'), onclick: () => { ctx.tap(); langPage(() => showTitle()); } }, ic('globe', { size: 22 }), h('span', {}, langOf(ctx.getLang()).name)),
       h('header', { class: 'tt-head' },
         h('div', { class: 'tt-logo' }, h('span', { class: 'tt-mark', html: logoMark({ size: 64 }) }),
@@ -66,7 +64,7 @@ export function makeTitle(ctx) {
           )),
         h('span', { class: 'tt-mascot', html: renderMascot({ pose: 'wave', face: 'joy', size: 92, cls: 'm-blink' }) }),
         // v23.6: 무엇을 하는 앱인지 한눈에 — 걷고 → 찾고 → 카드
-        h('div', { class: 'tt-steps', id: 'ttSteps' }, ['f1', 'f2', 'f3'].map((k, i) => h('span', {}, h('i', {}, String(i + 1)), t('title.' + k))))),
+        h('div', { class: 'tt-steps', id: 'ttSteps' }, ['f1', 'f2', 'f3'].map((k, i) => h('span', { style: `--k:${i}` }, h('i', {}, String(i + 1)), t('title.' + k))))),
       h('nav', { class: 'tt-menu', 'aria-label': t('title.menu') },
         main,
         row('ttHow', 'help', t('title.how'), () => howTo(() => showTitle())),
@@ -78,6 +76,7 @@ export function makeTitle(ctx) {
           ctx.sayBtn())),
       h('footer', { class: 'tt-foot' }, h('small', {}, t('title.legal')), h('small', { class: 't-num' }, APP_VERSION)));
     v.dataset.say = `${t('app.name')}. ${t('title.sub')}. ${startTxt}`;
+    [...v.querySelector('.tt-menu').children].forEach((x, k) => x.style.setProperty('--k', k));
     app().append(v);
     mountBg(bg);
     ctx.autoSay();
@@ -96,8 +95,6 @@ export function makeTitle(ctx) {
     const pins = (M?.pins || []).slice(0, SC?.scenes.length || 0).map((p, k) => h('span', { class: 'tt-pin' + (S.scenes?.[SC.scenes[k].id]?.best ? ' done' : ''), style: `left:${p.x}%;top:${p.y}%;--k:${k}` }));
     bg.append(h('div', { class: 'tt-stage', style: `aspect-ratio:${M?.w || 1080}/${M?.h || 1220};--ar:${(M?.w || 1080) / (M?.h || 1220)}` }, h('img', { class: 'tt-still', src, alt: '' }), ...pins));
   }
-  // v23.6: 인트로 영상 (처음 실행 때 app.js 가 부름, 타이틀의 "인트로 다시 보기")
-  async function intro() { stopBg(); await playCine(ctx); showTitle({ fromOpening: true }); } // v23.7: '인트로' 버튼은 동작 줄이기여도 보임(직접 누른 경우라 재생, 움직임은 CSS 로 줄어듦)
   // 미리 렌더링 이미지를 바로 깔고(오프닝에서 이어지는 장면), 3D 가 준비되면 0.6초 동안 바꿔 끼움
   async function mountBg(bg) {
     still(bg);
@@ -395,5 +392,5 @@ export function makeTitle(ctx) {
     } catch {}
   }
 
-  return { intro, langPage, showTitle, about, pickMode, howTo, settings, info, stopBg, hasRecord };
+  return { langPage, showTitle, about, pickMode, howTo, settings, info, stopBg, hasRecord };
 }

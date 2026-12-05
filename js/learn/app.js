@@ -1467,17 +1467,17 @@ function modeBtn() {
 // 하루 첫 실행: 1.8초 전체 · 그 뒤: 0.5초 짧게 · 동작 줄이기: 애니메이션 없이 로고만 · 누르면 바로 넘어감
 function opening() {
   return new Promise((resolve) => {
-    // v20: 처음 실행만 전체(1.8초), 그 뒤로는 짧게(0.5초)
+    // v23.8: 매번 같은 오프닝(1.5초) — 예전 v20 은 처음만 1.8초, 그 뒤 0.5초
     const today = dayStr(), full = !UI.openDay, still = reduceMotion();
     UI.openDay = today; saveUI();
-    const ms = still ? 600 : full ? 1800 : 500;
+    const ms = still ? 600 : 1500; // v23.8: 매번 같은 짧은 오프닝(게임 시작 화면처럼) — 누르면 바로 넘어감
     // 라운드 1: index.html 에 이미 그려진 정적 오프닝(tools/gen-opening.mjs)을 이어 씀 — 시간은 그것이 그려진 때부터
     let el = document.getElementById('opening');
     if (!el) { el = h('div', { id: 'opening', role: 'button', 'aria-label': t('opening.skip') },
       h('div', { class: 'op-mark', html: logoMark({ size: 132 }) }),
       h('div', { class: 'op-name' }, t('app.name')), h('div', { class: 'op-sub' }, t('app.sub')),
       h('div', { class: 'op-mascot', html: sapi({ size: 96, mood: 'wave' }) })); document.body.append(el); }
-    el.className = still ? 'still' : full ? 'full' : 'short';
+    el.className = still ? 'still' : 'full';
     const left = Math.max(120, ms - (performance.now() - (window.__opT0 ?? performance.now())));
     let gone = false;
     // v20: 끝날 때 로고가 앞으로 다가오며 사라지고(삽 뜬 자리에서 뒤로 빠지는 느낌) 타이틀 배경이 이어짐 (0.6초)
@@ -1521,8 +1521,6 @@ async function boot() {
   const hs = location.hash.replace('#', '');
   // v20: 주소에 화면이 있으면 그 화면, 아니면 타이틀 화면(메인 메뉴)
   if (['home', 'review', 'record'].includes(hs)) go(hs);
-  // v23.6: 처음 실행이면 인트로 영상(약 8초, 건너뛰기) 뒤 타이틀. 동작 줄이기면 건너뜀
-  else if (!UI.cineDone && !reduceMotion()) TITLE.intro().then(() => { UI.cineDone = true; saveUI(); }); // v23.7: 끝까지(또는 건너뛰기) 본 뒤에만 '봤음' — 중간에 닫으면 다음에 다시
   else TITLE.showTitle({ fromOpening: true });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
