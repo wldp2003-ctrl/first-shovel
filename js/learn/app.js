@@ -1522,7 +1522,7 @@ async function boot() {
   // v20: 주소에 화면이 있으면 그 화면, 아니면 타이틀 화면(메인 메뉴)
   if (['home', 'review', 'record'].includes(hs)) go(hs);
   // v23.6: 처음 실행이면 인트로 영상(약 8초, 건너뛰기) 뒤 타이틀. 동작 줄이기면 건너뜀
-  else if (!UI.cineDone && !reduceMotion()) { UI.cineDone = true; saveUI(); TITLE.intro(); }
+  else if (!UI.cineDone && !reduceMotion()) TITLE.intro().then(() => { UI.cineDone = true; saveUI(); }); // v23.7: 끝까지(또는 건너뛰기) 본 뒤에만 '봤음' — 중간에 닫으면 다음에 다시
   else TITLE.showTitle({ fromOpening: true });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }

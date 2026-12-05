@@ -1,6 +1,6 @@
 {
  "round": "1",
- "at": "2026-12-05T12:32:08.216Z",
+ "at": "2026-12-05T15:00:34.412Z",
  "screens": [
   {
    "file": "01_text_타이틀.png",
@@ -417,7 +417,7 @@
     {
      "sel": "small",
      "n": 14,
-     "t": "방금 찾은 위험: 운동화를 신은 사람"
+     "t": "방금 찾은 위험: 턱끈이 풀린 안전모"
     },
     {
      "sel": "small < act-opt",
@@ -445,7 +445,7 @@
     {
      "sel": "div.done-stats < done-v",
      "n": 9,
-     "t": "별 3 찾은 위험 3/3 걸린 시간 0:04"
+     "t": "별 3 찾은 위험 3/3 걸린 시간 0:03"
     },
     {
      "sel": "span < sec",
@@ -690,7 +690,7 @@
    "file": "22_text_어떻게1.png",
    "name": "어떻게1",
    "mode": "text",
-   "hangul": 81,
+   "hangul": 80,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -704,8 +704,8 @@
     },
     {
      "sel": "small",
-     "n": 13,
-     "t": "방금 찾은 위험: 덮개 없는 개구부"
+     "n": 12,
+     "t": "방금 찾은 위험: 캡 없는 철근 끝"
     },
     {
      "sel": "small < act-opt",
@@ -733,7 +733,7 @@
     {
      "sel": "div.done-stats < done-v",
      "n": 9,
-     "t": "별 3 찾은 위험 5/5 걸린 시간 0:05"
+     "t": "별 3 찾은 위험 5/5 걸린 시간 0:04"
     },
     {
      "sel": "span < sec",
@@ -876,7 +876,7 @@
    "file": "25_text_용어확인2.png",
    "name": "용어확인2",
    "mode": "text",
-   "hangul": 11,
+   "hangul": 14,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -1013,7 +1013,7 @@
    "file": "29_text_어떻게2.png",
    "name": "어떻게2",
    "mode": "text",
-   "hangul": 96,
+   "hangul": 91,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -1027,8 +1027,8 @@
     },
     {
      "sel": "small",
-     "n": 17,
-     "t": "방금 찾은 위험: 바퀴를 안 잠근 이동식 비계"
+     "n": 12,
+     "t": "방금 찾은 위험: 발판 사이 빈 곳"
     },
     {
      "sel": "small < act-opt",
@@ -1056,7 +1056,7 @@
     {
      "sel": "div.done-stats < done-v",
      "n": 9,
-     "t": "별 3 찾은 위험 5/5 걸린 시간 0:05"
+     "t": "별 3 찾은 위험 5/5 걸린 시간 0:04"
     },
     {
      "sel": "span < sec",
@@ -1199,7 +1199,7 @@
    "file": "32_text_용어확인3.png",
    "name": "용어확인3",
    "mode": "text",
-   "hangul": 12,
+   "hangul": 14,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -1562,7 +1562,7 @@
    "file": "39_text_용어확인4.png",
    "name": "용어확인4",
    "mode": "text",
-   "hangul": 12,
+   "hangul": 13,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -1689,7 +1689,7 @@
    "file": "43_text_어떻게4.png",
    "name": "어떻게4",
    "mode": "text",
-   "hangul": 107,
+   "hangul": 121,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -1703,8 +1703,8 @@
     },
     {
      "sel": "small",
-     "n": 16,
-     "t": "방금 찾은 위험: 덤프와 굴착기 사이 사람"
+     "n": 30,
+     "t": "방금 찾은 위험: 유도자 신호를 무시하고 후진하는 롤러 뒤로 지나가는 사"
     },
     {
      "sel": "small < act-opt",
@@ -1855,7 +1855,7 @@
    "file": "46_text_용어확인5.png",
    "name": "용어확인5",
    "mode": "text",
-   "hangul": 11,
+   "hangul": 12,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -2255,7 +2255,7 @@
    "file": "57_text_어떻게6.png",
    "name": "어떻게6",
    "mode": "text",
-   "hangul": 88,
+   "hangul": 89,
    "blocks": [
     {
      "sel": "small < q-ask-t",
@@ -2269,8 +2269,8 @@
     },
     {
      "sel": "small",
-     "n": 13,
-     "t": "방금 찾은 위험: 불티 옆 페인트통"
+     "n": 14,
+     "t": "방금 찾은 위험: 피복이 벗겨진 전선"
     },
     {
      "sel": "small < act-opt",
@@ -2416,7 +2416,7 @@
     {
      "sel": "div.stop-cards < deepview",
      "n": 9,
-     "t": "멈춰요 피해요 알려요"
+     "t": "피해요 알려요 멈춰요"
     }
    ],
    "imgs": [],
@@ -3085,12 +3085,12 @@
     {
      "sel": "span.rec-t < rec-row",
      "n": 9,
-     "t": "0. 출근·TBM 장소 1번 해 봄 · 0분 04초"
+     "t": "0. 출근·TBM 장소 1번 해 봄 · 0분 03초"
     },
     {
      "sel": "span.rec-t < rec-row",
      "n": 10,
-     "t": "1. 골조 층 바닥 1번 해 봄 · 0분 05초"
+     "t": "1. 골조 층 바닥 1번 해 봄 · 0분 04초"
     },
     {
      "sel": "b < rec-t",
@@ -3173,7 +3173,7 @@
    "file": "70_text_가요멈춰요.png",
    "name": "가요멈춰요",
    "mode": "text",
-   "hangul": 56,
+   "hangul": 63,
    "blocks": [
     {
      "sel": "p.scene-ask.small < sw-head",
@@ -3181,9 +3181,9 @@
      "t": "위험하면 왼쪽(멈춰요), 안전하면 오른쪽(가요)으로 밀어요."
     },
     {
-     "sel": "p.sit < sw-sit",
-     "n": 15,
-     "t": "크레인이 1각재 묶음을 매달아 올려요."
+     "sel": "b.sit-k.tm-link < sit",
+     "n": 6,
+     "t": "1리프트 출입문"
     },
     {
      "sel": "p.sw-q < sw-sit",
@@ -3462,7 +3462,7 @@
     {
      "sel": "p.small.set-ver < card-lite",
      "n": 24,
-     "t": "첫 삽 v23.6 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
+     "t": "첫 삽 v23.7 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
     }
    ],
    "imgs": [],
@@ -4203,7 +4203,7 @@
    "file": "106_pic_용어확인2.png",
    "name": "용어확인2",
    "mode": "pic",
-   "hangul": 12,
+   "hangul": 9,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -4529,7 +4529,7 @@
    "file": "120_pic_용어확인4.png",
    "name": "용어확인4",
    "mode": "pic",
-   "hangul": 9,
+   "hangul": 10,
    "blocks": [
     {
      "sel": "span < tm-bub",
@@ -5309,7 +5309,7 @@
     {
      "sel": "span.rec-t < rec-row",
      "n": 10,
-     "t": "4. 장비·토공사 1번 해 봄 · 0분 04초"
+     "t": "4. 장비·토공사 1번 해 봄 · 0분 03초"
     },
     {
      "sel": "span.rec-t < rec-row",
@@ -5362,12 +5362,12 @@
    "file": "151_pic_가요멈춰요.png",
    "name": "가요멈춰요",
    "mode": "pic",
-   "hangul": 25,
+   "hangul": 35,
    "blocks": [
     {
-     "sel": "p.sit < sw-sit",
-     "n": 12,
-     "t": "1지게차 가 짐을 싣고 움직여요."
+     "sel": "b.sit-k.tm-link < sit",
+     "n": 6,
+     "t": "1리프트 출입문"
     },
     {
      "sel": "p.sw-q < sw-sit",
@@ -5630,7 +5630,7 @@
     {
      "sel": "p.small.set-ver < card-lite",
      "n": 24,
-     "t": "첫 삽 v23.6 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
+     "t": "첫 삽 v23.7 · 법정 안전교육을 대신하지 않는 복습·준비용 앱입니다"
     }
    ],
    "imgs": [],
@@ -5837,15 +5837,15 @@
  "brokenImg": [],
  "axe": {},
  "timing": {
-  "fullRunsSec": 362,
+  "fullRunsSec": 329,
   "slow4g": {
-   "titleButtonsMs": 13224,
+   "titleButtonsMs": 12438,
    "openingMs": 1800,
    "backdropReadyMs": null,
    "backdrop": "still"
   },
   "wifi": {
-   "titleButtonsMs": 11196,
+   "titleButtonsMs": 11016,
    "openingMs": 1800,
    "backdropReadyMs": null,
    "backdrop": "still"
@@ -5855,19 +5855,19 @@
   {
    "mode": "text",
    "zone": "tbm",
-   "ms": 12,
+   "ms": 19,
    "extraNext": 0
   },
   {
    "mode": "text",
    "zone": "floor",
-   "ms": 10,
+   "ms": 5,
    "extraNext": 0
   },
   {
    "mode": "text",
    "zone": "scaffold",
-   "ms": 11,
+   "ms": 6,
    "extraNext": 0
   },
   {
@@ -5879,31 +5879,31 @@
   {
    "mode": "text",
    "zone": "equip",
-   "ms": 10,
+   "ms": 7,
    "extraNext": 0
   },
   {
    "mode": "text",
    "zone": "pour",
-   "ms": 11,
+   "ms": 5,
    "extraNext": 0
   },
   {
    "mode": "text",
    "zone": "hot",
-   "ms": 10,
+   "ms": 5,
    "extraNext": 0
   },
   {
    "mode": "pic",
    "zone": "tbm",
-   "ms": 11,
+   "ms": 5,
    "extraNext": 0
   },
   {
    "mode": "pic",
    "zone": "floor",
-   "ms": 11,
+   "ms": 3,
    "extraNext": 0
   },
   {
@@ -5915,25 +5915,25 @@
   {
    "mode": "pic",
    "zone": "lifting",
-   "ms": 11,
+   "ms": 6,
    "extraNext": 0
   },
   {
    "mode": "pic",
    "zone": "equip",
-   "ms": 8,
+   "ms": 4,
    "extraNext": 0
   },
   {
    "mode": "pic",
    "zone": "pour",
-   "ms": 10,
+   "ms": 3,
    "extraNext": 0
   },
   {
    "mode": "pic",
    "zone": "hot",
-   "ms": 12,
+   "ms": 7,
    "extraNext": 0
   }
  ],
@@ -5960,7 +5960,7 @@
     5
    ],
    "mode": "text",
-   "timeSec": 91
+   "timeSec": 86
   },
   "pic": {
    "sus": [
@@ -5984,7 +5984,7 @@
     5
    ],
    "mode": "pic",
-   "timeSec": 87
+   "timeSec": 84
   }
  },
  "back": {

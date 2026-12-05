@@ -1526,7 +1526,11 @@ span.tm-name { display: inline-flex; margin: 0; } span.tm-name b { font-size: 22
 .tt-steps { display: flex; gap: 4px; flex-wrap: nowrap; flex-basis: 100%; margin-top: -4px; }
 .tt-steps span { display: inline-flex; align-items: center; gap: 4px; font: 800 12px var(--font); padding: 3px 9px 3px 4px; border-radius: var(--r-full); background: var(--asphalt); color: var(--bg); }
 .tt-steps span i { font-style: normal; width: 18px; height: 18px; border-radius: 50%; background: var(--brand); color: var(--asphalt); display: grid; place-items: center; font-size: 11px; }
-html.rm .cine * { animation-duration: 0s !important; transition: none !important; }
+html.rm .cine * { animation-duration: .001s !important; animation-delay: 0s !important; transition: none !important; }
+html.rm .cine .cn-cap.on { opacity: 1; animation: none !important; }
+html.rm .cine.pins .cn-pin { transform: translate(-50%, -100%) scale(1); }
+html.rm .cine[data-s="3"]:not(.fixed) .cn-warn, html.rm .cine.fixed .cn-ok { opacity: 1; }
+html.rm .cine[data-s="3"]:not(.fixed) .cn-beam { opacity: .8; }
 
-.tt-replay { position: absolute; z-index: 3; top: calc(var(--sat) + var(--s3)); left: var(--s4); display: inline-flex; align-items: center; gap: 4px; min-height: 40px; padding: 0 12px 0 8px; border-radius: var(--r-full); border: 2px solid var(--ink); background: var(--bg); color: var(--ink); font: 800 14px var(--font); box-shadow: var(--card-shadow); cursor: pointer; }
+.tt-replay { position: absolute; z-index: 3; top: calc(var(--sat) + var(--s3)); left: var(--s4); display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; padding: 0 12px 0 8px; border-radius: var(--r-full); border: 2px solid var(--ink); background: var(--bg); color: var(--ink); font: 800 14px var(--font); box-shadow: var(--card-shadow); cursor: pointer; }
 .tt-head .tt-logo { flex: 1 1 0; min-width: 0; }

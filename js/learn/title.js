@@ -5,7 +5,7 @@
 import { LANGS, langOf } from './langs.js';
 import { runInstall, installed } from './install.js';
 import { playCine } from './cine.js';
-export const APP_VERSION = 'v23.6';
+export const APP_VERSION = 'v23.7';
 
 export function makeTitle(ctx) {
   const { h, t, ic, icon, sapi, logoMark, renderMascot } = ctx;
@@ -57,7 +57,7 @@ export function makeTitle(ctx) {
       h('span', { class: 'tt-ic' }, ic(name, { size: ctx.isPic() ? 32 : 26 })), h('span', { class: 'tt-t' }, h('b', {}, label)), sayMini(label));
     const v = h('main', { id: 'view', class: 'title-screen' + (ctx.isPic() ? ' pic' : '') },
       bg, h('div', { class: 'tt-fade', 'aria-hidden': 'true' }),
-      rm() ? null : h('button', { class: 'tt-replay', id: 'ttReplay', 'aria-label': t('title.replay'), onclick: () => { ctx.tap(); intro(); } }, ic('play', { size: 18 }), h('span', {}, t('title.replay'))),
+      h('button', { class: 'tt-replay', id: 'ttReplay', 'aria-label': t('title.replay'), onclick: () => { ctx.tap(); intro(); } }, ic('play', { size: 18 }), h('span', {}, t('title.replay'))),
       h('button', { class: 'tt-lang', id: 'ttLang', 'aria-label': t('i18n.pick'), onclick: () => { ctx.tap(); langPage(() => showTitle()); } }, ic('globe', { size: 22 }), h('span', {}, langOf(ctx.getLang()).name)),
       h('header', { class: 'tt-head' },
         h('div', { class: 'tt-logo' }, h('span', { class: 'tt-mark', html: logoMark({ size: 64 }) }),
@@ -97,7 +97,7 @@ export function makeTitle(ctx) {
     bg.append(h('div', { class: 'tt-stage', style: `aspect-ratio:${M?.w || 1080}/${M?.h || 1220};--ar:${(M?.w || 1080) / (M?.h || 1220)}` }, h('img', { class: 'tt-still', src, alt: '' }), ...pins));
   }
   // v23.6: 인트로 영상 (처음 실행 때 app.js 가 부름, 타이틀의 "인트로 다시 보기")
-  async function intro() { stopBg(); await playCine(ctx); showTitle({ fromOpening: true }); }
+  async function intro() { stopBg(); await playCine(ctx); showTitle({ fromOpening: true }); } // v23.7: '인트로' 버튼은 동작 줄이기여도 보임(직접 누른 경우라 재생, 움직임은 CSS 로 줄어듦)
   // 미리 렌더링 이미지를 바로 깔고(오프닝에서 이어지는 장면), 3D 가 준비되면 0.6초 동안 바꿔 끼움
   async function mountBg(bg) {
     still(bg);
