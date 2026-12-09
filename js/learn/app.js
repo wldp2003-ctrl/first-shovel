@@ -200,6 +200,7 @@ function home(v) {
   const zs = siteZones();
   const onPick = (z) => (UI.coachMap ||= 1, saveUI(), document.body.classList.remove('coach-map'), z.roof ? stopTell() : z.state === 'done' ? openCard(z.id) : openScene(z.id));
   mountSite(site, { zones: zs, onPick }).then((r) => { if (!r && site.isConnected) site.replaceWith(siteStill(zs, onPick)); });
+  v.append(tbmEntry()); // v24 오늘 TBM
   const td = todayScene(); if (td) v.append(todayCard(td));
   v.append(installTip());
   // 기초 레슨 6개 (v11 문장 그대로) — 글로 더 배우고 싶은 사람용
@@ -766,7 +767,7 @@ const empty = (msg) => h('div', { class: 'empty' }, h('span', { class: 'sapi-s',
 
 /* ---------------- 다시 보기 ---------------- */
 function review(v) {
-  v.append(...cardShelf());
+  v.append(tbmEntry(), ...cardShelf());
   // v22 현장 말 사진 (전체)
   const allT = SC.scenes.flatMap((sc) => termIds(sc));
   if (allT.length) v.append(h('h2', { class: 'sec' }, isPic() ? ic('eye') : t('term.title')), termChips([...new Set(allT)]));
@@ -1351,21 +1352,121 @@ function openCard(id) {
     sceneBasis(sc));
 }
 /* v20 라운드 5: TBM 큰 글씨 — 반장이 휴대전화를 들고 위험 하나씩 보여 줌(가로로 돌리면 그림이 크게). 카드 데이터 그대로 */
-function tbmView(sc) {
-  const hz = cardHz(sc); let i = 0;
-  ensurePairs(sc.id);
+function tbmView(sc, list) {
+  // v24: list = [{ sc, z }] 이면 여러 구역을 한 번에 (오늘 TBM 함께 보기)
+  const hz = list || cardHz(sc).map((z) => ({ sc, z })); let i = 0;
+  Promise.all([...new Set(hz.map((x) => x.sc.id))].map(ensurePairs)).then(() => { if (el.isConnected) show(); });
   const el = h('div', { id: 'tbm', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('tbm.open') });
   const close = () => { el.remove(); document.removeEventListener('keydown', key); };
   const key = (e) => { if (e.key === 'ArrowRight') nav(1); else if (e.key === 'ArrowLeft') nav(-1); else if (e.key === 'Escape') close(); };
   const nav = (d) => { i = Math.max(0, Math.min(hz.length - 1, i + d)); show(); };
   const show = () => {
-    const z = hz[i]; el.innerHTML = '';
-    el.append(h('div', { class: 'tbm-top' }, h('b', { class: 't-num' }, `${sc.no}`), h('span', {}, sc.title), h('span', { class: 'grow' }), h('span', { class: 't-num tbm-n' }, `${i + 1} / ${hz.length}`), h('button', { class: 'tbm-x', 'aria-label': t('common.close'), onclick: close }, ic('cross', { size: 26 }))),
+    const { sc: s, z } = hz[i]; el.innerHTML = '';
+    el.append(h('div', { class: 'tbm-top' }, h('b', { class: 't-num' }, `${s.no}`), h('span', {}, s.title), h('span', { class: 'grow' }), h('span', { class: 't-num tbm-n' }, `${i + 1} / ${hz.length}`), h('button', { class: 'tbm-x', 'aria-label': t('common.close'), onclick: close }, ic('cross', { size: 26 }))),
       h('div', { class: 'tbm-pics' }, h('figure', { class: 'bad' }, h('span', { class: 'pic', html: pair(z.bad) }), h('span', { class: 'mk' }, ic('cross', { size: 28 }))), h('figure', { class: 'good' }, h('span', { class: 'pic', html: pair(z.good) }), h('span', { class: 'mk' }, ic('check', { size: 28 })))),
       h('p', { class: 'tbm-line' }, T(z.line)), koOrig(z.line),
       h('div', { class: 'tbm-nav' }, h('button', { class: 'btn big', id: 'tbmPrev', disabled: i ? null : true, 'aria-label': t('common.prev'), onclick: () => nav(-1) }, ic('back', { size: 28 })), speakBtn(T0(z.line)), h('button', { class: 'btn primary big', id: 'tbmNext', disabled: i < hz.length - 1 ? null : true, 'aria-label': t('common.next'), onclick: () => nav(1) }, ic('next', { size: 28 }))));
   };
   el.close = close; document.body.append(el); document.addEventListener('keydown', key); show();
+}
+/* ---------------- v24 오늘 TBM ----------------
+   교수님 피드백(12/7 최종 발표): "현장마다 TBM 할 내용을 띄우게 하는 건 생각해 봤나".
+   오늘 일할 구역을 고르면, 그 구역의 위험(원문 확인한 문장·근거 그대로, 새 교육 문장 없음)을 TBM 순서로 묶어 보여 줌:
+   1 오늘 할 일 → 2 꼭 갖출 보호구(act ppe, 출근·TBM 구역 3개는 매일) → 3 멈추고 피할 것(stop·away) → 4 보면 알릴 것(tell) → 마지막 작업중지.
+   혼자 보기(출근 전, 항목마다 "들었어요" → 오늘 날짜로 기록) + 함께 보기(반장이 큰 화면으로 넘김, tbmView).
+   근거: 산업안전보건법 제36조 제4항(작업 전 안전점검회의 등으로 상시 주지) — sources.json act-36-4 */
+const TBM_GROUPS = [['ppe', ['ppe']], ['stop', ['stop', 'away']], ['tell', ['tell']]];
+const tbmWork = () => SC.scenes.filter((s) => s.id !== 'tbm');
+function tbmItems(ids) {
+  const zs = [scene('tbm'), ...ids.map(scene)].filter(Boolean), out = [];
+  for (const [g, acts] of TBM_GROUPS) for (const sc of zs) for (const z of cardHz(sc)) if (acts.includes(z.act)) out.push({ g, sc, z });
+  return out;
+}
+const tbmDone = () => S.tbm?.day === dayStr() && S.tbm.done;
+function tbmEntry() {
+  const done = tbmDone();
+  return h('button', { class: 'today tbmd-entry', id: 'tbmdBtn', 'aria-label': t('tbmd.title'), onclick: () => (tap(), tbmToday()) },
+    h('span', { class: 'lic tone-yellow' }, ic('together')),
+    h('span', { class: 'today-t' }, h('b', {}, t('tbmd.title')), isPic() ? null : h('small', {}, done ? t('tbmd.doneToday') : t('tbmd.entry'))),
+    done ? h('span', { class: 'done-ic', 'aria-label': t('tbmd.done') }, ic('check', { size: 20 })) : null, ic('next'));
+}
+function tbmWhy() {
+  const quote = h('div', { class: 'basis-quote', hidden: true });
+  return h('div', { class: 'tbmd-why' }, h('p', {}, t('tbmd.why'), ' ', basisChips(['act-36-4'], quote)), quote,
+    h('p', { class: 'small' }, t('tbmd.limit', { n: allHazards().length })));
+}
+function tbmToday() {
+  const v = deep(t('tbmd.title'));
+  v.dataset.say = t('tbmd.sub');
+  const pick = new Set((UI.tbmZones || []).filter((id) => scene(id) && id !== 'tbm'));
+  const show = h('button', { class: 'btn primary big', id: 'tbmdShow', disabled: pick.size ? null : true, 'aria-label': t('tbmd.show'),
+    onclick: () => { const ids = tbmWork().map((s) => s.id).filter((id) => pick.has(id)); UI.tbmZones = ids; saveUI(); tbmSheet(ids); } },
+    ic('eye'), h('span', {}, t('tbmd.show')), ic('next'));
+  const grid = h('div', { class: 'tbmd-zones' }, tbmWork().map((sc) => {
+    const zimg = PRE.zones?.[sc.id]?.zone;
+    const b = h('button', { class: 'tbmd-zone' + (pick.has(sc.id) ? ' on' : ''), 'data-scene': sc.id, 'aria-pressed': String(pick.has(sc.id)), 'aria-label': `${sc.no}. ${zoneName(sc)}`,
+      onclick: () => { pick.has(sc.id) ? pick.delete(sc.id) : pick.add(sc.id); const on = pick.has(sc.id); b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); show.disabled = !pick.size; tap(); } },
+      zimg ? h('img', { src: zimg, alt: '' }) : thumb(sc),
+      h('span', { class: 'tz-t' }, h('b', { class: 't-num' }, String(sc.no)), h('span', {}, zoneName(sc))),
+      isPic() ? null : h('small', {}, t('job.' + sc.id)),
+      h('span', { class: 'tz-ck', 'aria-hidden': 'true' }, ic('check', { size: 18 })));
+    return b;
+  }));
+  v.append(isPic() ? null : h('p', { class: 'tbmd-lead' }, t('tbmd.sub')),
+    h('h2', { class: 'sec' }, ic('map', { size: 22 }), h('span', {}, t('tbmd.pick'))), grid, show,
+    isPic() ? null : tbmWhy());
+}
+function tbmSheet(ids) {
+  const v = deep(t('tbmd.title'));
+  const back = () => tbmToday();
+  const ob = document.querySelector('header.top.deep .back');
+  if (ob) { const nb = ob.cloneNode(true); nb.addEventListener('click', back); ob.replaceWith(nb); }
+  setBack(back);
+  const items = tbmItems(ids), day = dayStr();
+  const prev = S.tbm?.day === day && S.tbm.zones?.join() === ids.join() ? S.tbm : null;
+  const heard = new Set((prev?.heard || []).filter((id) => items.some((x) => x.z.id === id)));
+  v.dataset.say = `${t('tbmd.s1')}: ${ids.map((id) => zoneName(scene(id))).join(', ')}. ${t('tbmd.how')}`;
+  Promise.all(['tbm', ...ids].map(ensurePairs)).then(() => v.querySelectorAll('.sc-pic').forEach((el) => { el.innerHTML = pair(el.dataset.pic); }));
+  const prog = h('span', { class: 'tbmd-prog t-num', 'aria-live': 'polite' });
+  const upd = () => { prog.textContent = t('tbmd.count', { n: items.length, k: heard.size }); prog.classList.toggle('all', heard.size === items.length); };
+  const rec = () => { S.tbm = { day, zones: ids, heard: [...heard], n: items.length, at: Date.now(), done: heard.size === items.length }; save(); };
+  const row = ({ sc, z }, quote) => {
+    const li = h('li', { class: 'sc-row tbmd-row' + (heard.has(z.id) ? ' heard' : ''), 'data-id': z.id },
+      h('small', { class: 'tbmd-tag' }, `${sc.no}. ${zoneName(sc)}`),
+      h('div', { class: 'sc-pair' }, h('span', { class: 'sc-no' }, hazIc(z.type, 18)),
+        h('span', { class: 'sc-fig bad' }, h('span', { class: 'sc-pic', 'data-pic': z.bad, html: pair(z.bad) }), h('i', { class: 'mk mk-bad', 'aria-label': t('scene.bad') }, ic('cross', { size: 14 }))),
+        h('span', { class: 'sc-arrow' }, ic('next', { size: 16 })),
+        h('span', { class: 'sc-fig good' }, h('span', { class: 'sc-pic', 'data-pic': z.good, html: pair(z.good) }), h('i', { class: 'mk mk-good', 'aria-label': t('scene.good') }, ic('check', { size: 14 })))),
+      h('div', { class: 'sc-line' }, h('p', {}, T(z.line)), koOrig(z.line), isPic() ? null : basisChips(z.line.src, quote)),
+      h('div', { class: 'tbmd-row-act' }, speakBtn(T0(z.line)),
+        h('button', { class: 'btn tbmd-heard', 'aria-pressed': String(heard.has(z.id)), 'aria-label': `${t('tbmd.heard')}: ${T0(z.line)}`,
+          onclick: (e) => { const on = !heard.has(z.id); on ? heard.add(z.id) : heard.delete(z.id); li.classList.toggle('heard', on); e.currentTarget.setAttribute('aria-pressed', String(on)); tap(); rec(); upd();
+            if (on && heard.size === items.length) { beep(); toast(t('tbmd.done')); } } },
+          ic('check', { size: 20 }), h('span', {}, t('tbmd.heard')))));
+    return li;
+  };
+  const groups = TBM_GROUPS.map(([g, acts]) => ({ g, acts, rows: items.filter((x) => x.g === g) })).filter((x) => x.rows.length);
+  const secs = groups.map(({ g, acts, rows }, k) => {
+    const quote = h('div', { class: 'basis-quote', hidden: true });
+    const heads = acts.map((a) => SC.acts?.[a]).filter((l) => l && shown(l) && rows.some((x) => acts.includes(x.z.act)));
+    return h('section', { class: 'tbmd-sec', 'data-g': g },
+      h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, String(k + 2)), h('i', { class: 'tbmd-act', 'aria-hidden': 'true', html: STOP[g]() }), h('span', {}, t('tbmd.g.' + g)), h('small', { class: 't-num' }, String(rows.length))),
+      isPic() ? null : h('div', { class: 'tbmd-acts' }, heads.map((l) => h('p', {}, T(l), ' ', basisChips(l.src, quote)))),
+      quote, h('ol', { class: 'sc-rows tbmd-rows' }, rows.map((x) => row(x, quote))));
+  });
+  const endQ = h('div', { class: 'basis-quote', hidden: true }), sl = SC.stop?.line;
+  v.append(
+    h('div', { class: 'tbmd-head' }, h('b', {}, today()), h('span', { class: 'tbmd-zs' }, ids.map((id) => h('span', { class: 'tbmd-z' }, `${scene(id).no}. ${zoneName(scene(id))}`))), prog),
+    isPic() ? null : h('p', { class: 'tbmd-lead' }, t('tbmd.how')),
+    h('button', { class: 'btn big tbm-open', id: 'tbmdPresent', 'aria-label': t('tbmd.present'), onclick: () => tbmView(null, items) }, ic('eye', { size: 22 }), h('span', {}, t('tbmd.present'))),
+    h('section', { class: 'tbmd-sec' }, h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, '1'), h('span', {}, t('tbmd.s1'))),
+      h('ul', { class: 'tbmd-work' }, ids.map(scene).map((sc) => h('li', {}, h('span', { class: 'pv-wic' }, ic(WORKIC[sc.id] || 'worker', { size: 30 })),
+        h('div', {}, h('b', {}, `${sc.no}. ${zoneName(sc)} · ${t('job.' + sc.id)}`), isPic() ? null : h('small', {}, t('work.' + sc.id))))))),
+    ...secs,
+    sl && shown(sl) ? h('section', { class: 'tbmd-sec tbmd-end' }, h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, String(groups.length + 2)), h('span', {}, t('tbmd.end'))),
+      h('div', { class: 'tbmd-stop' }, h('span', { class: 'pic', html: STOP.stop() }), h('b', {}, T(sl)), speakBtn(T0(sl))), isPic() ? null : basisChips(sl.src, endQ), endQ) : null,
+    isPic() ? null : tbmWhy());
+  upd();
 }
 // 카드를 이미지(PNG)로: TBM 에서 반장에게 보여 줄 한 장. 개인정보(이름·기록) 없음
 const loadImg = (src) => new Promise((ok) => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
@@ -1525,6 +1626,6 @@ async function boot() {
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
 // 자동 점검용 (tools/smoke-learn.mjs)
-window.__learn = { get TITLE() { return TITLE; }, applyPrefs, swipeSet: (id, o) => swipeSet(id, o), get SC() { return SC; }, openScene: (id, o) => openScene(id, { go: true, ...o }), preview: (id) => openScene(id), openCard: (id) => openCard(id), cardPNG: (id) => cardPNG(scene(id)), get PRE() { return PRE; }, goHome: () => go('home'), go: (x) => go(x), get S() { return S; }, get D() { return D; }, get SRC() { return SRC; }, get UI() { return UI; }, exportPayload, chars, lessonFacts, DEV, t };
+window.__learn = { get TITLE() { return TITLE; }, applyPrefs, swipeSet: (id, o) => swipeSet(id, o), get SC() { return SC; }, openScene: (id, o) => openScene(id, { go: true, ...o }), preview: (id) => openScene(id), openCard: (id) => openCard(id), cardPNG: (id) => cardPNG(scene(id)), get PRE() { return PRE; }, goHome: () => go('home'), tbmToday: () => tbmToday(), tbmSheet: (ids) => tbmSheet(ids), go: (x) => go(x), get S() { return S; }, get D() { return D; }, get SRC() { return SRC; }, get UI() { return UI; }, exportPayload, chars, lessonFacts, DEV, t };
 if (DEV) document.documentElement.classList.add('dev');
 boot();

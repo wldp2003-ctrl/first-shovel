@@ -1479,3 +1479,47 @@ span.tm-name { display: inline-flex; margin: 0; } span.tm-name b { font-size: 22
 @keyframes ttHeadIn { from { opacity: 0; transform: translateY(-24px); } to { opacity: 1; transform: none; } }
 @keyframes ttPinIn { from { opacity: 0; transform: rotate(-45deg) translate(14px, -14px) scale(.3); } to { opacity: 1; transform: rotate(-45deg); } }
 @keyframes ttRowIn { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
+
+/* ---------- v24 오늘 TBM ---------- */
+.tbmd-entry { border-color: var(--asphalt); }
+.tbmd-entry .done-ic { color: var(--safe-dark); }
+.tbmd-lead { margin: 0 0 var(--s3); color: var(--ink-2); line-height: 1.55; }
+.tbmd-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s3); }
+.tbmd-zone { position: relative; display: grid; gap: 4px; padding: 6px 6px 10px; text-align: left; border: 2px solid var(--line); border-radius: var(--r-l); background: var(--white); color: var(--ink); cursor: pointer; min-height: 44px; }
+.tbmd-zone img, .tbmd-zone .thumb { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; display: block; }
+.tbmd-zone .thumb svg { width: 100%; height: 100%; }
+.tbmd-zone .tz-t { display: flex; gap: 6px; align-items: baseline; font-weight: 800; padding: 0 4px; }
+.tbmd-zone small { color: var(--ink-2); padding: 0 4px; }
+.tbmd-zone .tz-ck { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; border-radius: var(--r-full); display: grid; place-items: center; background: var(--white); border: 2px solid var(--line); color: transparent; }
+.tbmd-zone.on { border-color: var(--asphalt); border-width: 3px; background: var(--brand-soft); }
+.tbmd-zone.on .tz-ck { background: var(--safe-dark); border-color: var(--white); color: var(--white); }
+.tbmd-why { margin-top: var(--s4); padding: var(--s3); border-radius: var(--r-l); background: var(--bg-soft); display: grid; gap: var(--s2); }
+.tbmd-why p { margin: 0; line-height: 1.55; }
+.tbmd-head { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-bottom: var(--s2); }
+.tbmd-head > b { font-size: 18px; }
+.tbmd-zs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+.tbmd-z { padding: 2px 10px; border-radius: var(--r-full); background: var(--brand-soft); border: 1.5px solid var(--brand); font-size: 13px; font-weight: 700; }
+.tbmd-prog { padding: 4px 12px; border-radius: var(--r-full); background: var(--asphalt); color: var(--white); font-weight: 800; font-size: 14px; }
+.tbmd-prog.all { background: var(--safe-dark); }
+.tbmd-sec { margin-top: var(--s4); }
+.tbmd-h { display: flex; align-items: center; gap: var(--s2); }
+.tbmd-h > small { margin-left: auto; color: var(--ink-2); font-size: 14px; }
+.tbmd-k { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: var(--r-full); background: var(--brand); border: 2px solid var(--ink); font-size: 15px; }
+.tbmd-act { width: 40px; height: 40px; flex: none; display: block; line-height: 0; }
+.tbmd-act svg { width: 100%; height: 100%; }
+.tbmd-acts { display: grid; gap: 4px; margin-bottom: var(--s2); }
+.tbmd-acts p { margin: 0; font-weight: 700; }
+.tbmd-work { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s2); }
+.tbmd-work li { display: flex; gap: var(--s3); align-items: center; }
+.tbmd-work li div { display: grid; gap: 2px; }
+.tbmd-work small { color: var(--ink-2); line-height: 1.45; }
+.tbmd-row { transition: background .2s; }
+.tbmd-row.heard { background: var(--safe-soft, #e8f5ec); }
+.tbmd-tag { color: var(--ink-2); font-weight: 700; }
+.tbmd-row-act { display: flex; gap: var(--s2); align-items: center; justify-content: flex-end; }
+.tbmd-heard { min-height: 44px; }
+.tbmd-heard[aria-pressed="true"] { background: var(--safe-dark); border-color: var(--safe-dark); color: var(--white); }
+.tbmd-stop { display: flex; align-items: center; gap: var(--s3); padding: var(--s3); border-radius: var(--r-l); border: 3px solid var(--danger-dark); background: var(--white); }
+.tbmd-stop .pic { width: 64px; height: 64px; flex: none; }
+.tbmd-stop .pic svg { width: 100%; height: 100%; }
+.tbmd-stop b { flex: 1; font-size: 18px; }
