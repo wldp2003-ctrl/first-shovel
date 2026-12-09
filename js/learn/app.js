@@ -1199,6 +1199,7 @@ function pickHz(sc, rec, o = {}) {
 function srcShort(id) {
   const s = SRC[id]; if (!s) return id;
   if (/기본서/.test(s.doc)) return t('basis.kb', { p: (s.loc.match(/^\d+쪽/) || [''])[0] });
+  if (/TBM\) 가이드/.test(s.doc)) return t('basis.tbmg');
   const m = (s.loc || '').match(/제\d+조(의\d+)?/) || (s.doc || '').match(/제\d+조(의\d+)?/);
   if (/기준에 관한 규칙/.test(s.doc)) return t('basis.rule', { a: m ? m[0] : '' });
   if (/시행규칙/.test(s.doc)) return t('basis.byl', { a: (s.doc.match(/\[별표 \d+\]/) || [''])[0] });
@@ -1412,24 +1413,33 @@ function tbmToday() {
       h('span', { class: 'tz-ck', 'aria-hidden': 'true' }, ic('check', { size: 18 })));
     return b;
   }));
-  v.append(isPic() ? null : h('p', { class: 'tbmd-lead' }, t('tbmd.sub')),
+  const sh = UI.tbmShared?.day === dayStr() ? UI.tbmShared : null; // v25
+  v.append(sh ? h('button', { class: 'today tbmd-entry tbmd-shared', id: 'tbmdShared', 'aria-label': t('tbmd.from'), onclick: () => (tap(), tbmOpenShared(sh)) },
+      h('span', { class: 'lic tone-yellow' }, ic('together')), h('span', { class: 'today-t' }, h('b', {}, t('tbmd.from')), h('small', {}, sh.ids.map((id) => zoneName(scene(id))).join(' · '))), ic('next')) : null,
+    isPic() ? null : h('p', { class: 'tbmd-lead' }, t('tbmd.sub')),
     h('h2', { class: 'sec' }, ic('map', { size: 22 }), h('span', {}, t('tbmd.pick'))), grid, show,
     isPic() ? null : tbmWhy());
 }
-function tbmSheet(ids) {
-  const v = deep(t('tbmd.title'));
-  const back = () => tbmToday();
+// 뒤로 가기 단추를 바꿔 끼움 (deep 의 기본 뒤로 가기 대신 fn)
+function deepBack(fn) {
   const ob = document.querySelector('header.top.deep .back');
-  if (ob) { const nb = ob.cloneNode(true); nb.addEventListener('click', back); ob.replaceWith(nb); }
-  setBack(back);
+  if (ob) { const nb = ob.cloneNode(true); nb.addEventListener('click', fn); ob.replaceWith(nb); }
+  setBack(fn);
+}
+const fmtDay = (d) => { const [y, m, dd] = d.split('-').map(Number); return `${y}. ${m}. ${dd}.`; };
+// sh = 반장이 보낸 TBM { day, ids, focus, memo } (v25). 없으면 혼자 고른 오늘 TBM (v24)
+function tbmSheet(ids, sh) {
+  const v = deep(t(sh ? 'tbmd.from' : 'tbmd.title'));
+  if (!sh) deepBack(() => tbmToday());
   const items = tbmItems(ids), day = dayStr();
+  const fset = new Set(sh?.focus || []);
   const prev = S.tbm?.day === day && S.tbm.zones?.join() === ids.join() ? S.tbm : null;
   const heard = new Set((prev?.heard || []).filter((id) => items.some((x) => x.z.id === id)));
-  v.dataset.say = `${t('tbmd.s1')}: ${ids.map((id) => zoneName(scene(id))).join(', ')}. ${t('tbmd.how')}`;
+  v.dataset.say = `${sh ? t('tbmd.from') + '. ' : ''}${t('tbmd.s1')}: ${ids.map((id) => zoneName(scene(id))).join(', ')}. ${t('tbmd.how')}`;
   Promise.all(['tbm', ...ids].map(ensurePairs)).then(() => v.querySelectorAll('.sc-pic').forEach((el) => { el.innerHTML = pair(el.dataset.pic); }));
   const prog = h('span', { class: 'tbmd-prog t-num', 'aria-live': 'polite' });
   const upd = () => { prog.textContent = t('tbmd.count', { n: items.length, k: heard.size }); prog.classList.toggle('all', heard.size === items.length); };
-  const rec = () => { S.tbm = { day, zones: ids, heard: [...heard], n: items.length, at: Date.now(), done: heard.size === items.length }; save(); };
+  const rec = () => { S.tbm = { day, zones: ids, heard: [...heard], n: items.length, at: Date.now(), done: heard.size === items.length, from: sh ? 'lead' : 'self' }; save(); };
   const row = ({ sc, z }, quote) => {
     const li = h('li', { class: 'sc-row tbmd-row' + (heard.has(z.id) ? ' heard' : ''), 'data-id': z.id },
       h('small', { class: 'tbmd-tag' }, `${sc.no}. ${zoneName(sc)}`),
@@ -1445,29 +1455,140 @@ function tbmSheet(ids) {
           ic('check', { size: 20 }), h('span', {}, t('tbmd.heard')))));
     return li;
   };
-  const groups = TBM_GROUPS.map(([g, acts]) => ({ g, acts, rows: items.filter((x) => x.g === g) })).filter((x) => x.rows.length);
+  // v25: 반장이 고른 중점 위험은 맨 앞 "반장님이 강조한 것"으로 옮기고, 나머지는 TBM 순서 그대로
+  const focusRows = items.filter((x) => fset.has(x.z.id));
+  const groups = TBM_GROUPS.map(([g, acts]) => ({ g, acts, rows: items.filter((x) => x.g === g && !fset.has(x.z.id)) })).filter((x) => x.rows.length);
+  const order = [...focusRows, ...groups.flatMap((x) => x.rows)];
+  const lead = sh && (focusRows.length || sh.memo);
+  const k0 = lead ? 3 : 2;
   const secs = groups.map(({ g, acts, rows }, k) => {
     const quote = h('div', { class: 'basis-quote', hidden: true });
     const heads = acts.map((a) => SC.acts?.[a]).filter((l) => l && shown(l) && rows.some((x) => acts.includes(x.z.act)));
     return h('section', { class: 'tbmd-sec', 'data-g': g },
-      h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, String(k + 2)), h('i', { class: 'tbmd-act', 'aria-hidden': 'true', html: STOP[g]() }), h('span', {}, t('tbmd.g.' + g)), h('small', { class: 't-num' }, String(rows.length))),
+      h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, String(k + k0)), h('i', { class: 'tbmd-act', 'aria-hidden': 'true', html: STOP[g]() }), h('span', {}, t('tbmd.g.' + g)), h('small', { class: 't-num' }, String(rows.length))),
       isPic() ? null : h('div', { class: 'tbmd-acts' }, heads.map((l) => h('p', {}, T(l), ' ', basisChips(l.src, quote)))),
       quote, h('ol', { class: 'sc-rows tbmd-rows' }, rows.map((x) => row(x, quote))));
   });
+  const fq = h('div', { class: 'basis-quote', hidden: true });
+  const leadSec = lead ? h('section', { class: 'tbmd-sec tbmd-focus', 'data-g': 'focus' },
+    h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, '2'), h('i', { class: 'tbmd-act', 'aria-hidden': 'true' }, ic('star', { size: 22 })), h('span', {}, t('tbmd.g.focus')), focusRows.length ? h('small', { class: 't-num' }, String(focusRows.length)) : null),
+    sh.memo ? h('div', { class: 'tbmd-memo', id: 'tbmdMemoBox' },
+      h('div', { class: 'tbmd-memo-h' }, ic('edit', { size: 18 }), h('b', {}, t('tbmd.memoTag')), h('small', {}, t('tbmd.memoWarn'))),
+      h('p', { dir: 'auto' }, sh.memo)) : null,
+    fq, focusRows.length ? h('ol', { class: 'sc-rows tbmd-rows' }, focusRows.map((x) => row(x, fq))) : null) : null;
   const endQ = h('div', { class: 'basis-quote', hidden: true }), sl = SC.stop?.line;
   v.append(
-    h('div', { class: 'tbmd-head' }, h('b', {}, today()), h('span', { class: 'tbmd-zs' }, ids.map((id) => h('span', { class: 'tbmd-z' }, `${scene(id).no}. ${zoneName(scene(id))}`))), prog),
+    sh ? h('div', { class: 'tbmd-from' }, h('button', { class: 'btn tbmd-lang', id: 'tbmdLang', 'aria-label': t('i18n.pick'), onclick: () => { tap(); try { sessionStorage.setItem('tbmLang', '1'); } catch {} TITLE.langPage(() => { try { sessionStorage.removeItem('tbmLang'); } catch {} tbmSheet(ids, sh); }); } }, ic('globe', { size: 20 }), h('span', {}, t('i18n.pick')))) : null,
+    sh && sh.day !== day ? h('p', { class: 'tbmd-old', role: 'note' }, ic('warn', { size: 18 }), ' ', t('tbmd.oldDay', { d: fmtDay(sh.day) })) : null,
+    h('div', { class: 'tbmd-head' }, h('b', {}, sh ? fmtDay(sh.day) : today()), h('span', { class: 'tbmd-zs' }, ids.map((id) => h('span', { class: 'tbmd-z' }, `${scene(id).no}. ${zoneName(scene(id))}`))), prog),
     isPic() ? null : h('p', { class: 'tbmd-lead' }, t('tbmd.how')),
-    h('button', { class: 'btn big tbm-open', id: 'tbmdPresent', 'aria-label': t('tbmd.present'), onclick: () => tbmView(null, items) }, ic('eye', { size: 22 }), h('span', {}, t('tbmd.present'))),
+    h('button', { class: 'btn big tbm-open', id: 'tbmdPresent', 'aria-label': t('tbmd.present'), onclick: () => tbmView(null, order) }, ic('eye', { size: 22 }), h('span', {}, t('tbmd.present'))),
+    sh ? null : h('button', { class: 'btn big tbmd-lead-btn', id: 'tbmdLead', 'aria-label': t('tbmd.lead'), onclick: () => (tap(), tbmLead(ids)) }, ic('together', { size: 22 }), h('span', {}, t('tbmd.lead')), ic('next')),
     h('section', { class: 'tbmd-sec' }, h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, '1'), h('span', {}, t('tbmd.s1'))),
       h('ul', { class: 'tbmd-work' }, ids.map(scene).map((sc) => h('li', {}, h('span', { class: 'pv-wic' }, ic(WORKIC[sc.id] || 'worker', { size: 30 })),
         h('div', {}, h('b', {}, `${sc.no}. ${zoneName(sc)} · ${t('job.' + sc.id)}`), isPic() ? null : h('small', {}, t('work.' + sc.id))))))),
+    leadSec,
     ...secs,
-    sl && shown(sl) ? h('section', { class: 'tbmd-sec tbmd-end' }, h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, String(groups.length + 2)), h('span', {}, t('tbmd.end'))),
+    sl && shown(sl) ? h('section', { class: 'tbmd-sec tbmd-end' }, h('h2', { class: 'sec tbmd-h' }, h('b', { class: 'tbmd-k t-num' }, String(groups.length + k0)), h('span', {}, t('tbmd.end'))),
       h('div', { class: 'tbmd-stop' }, h('span', { class: 'pic', html: STOP.stop() }), h('b', {}, T(sl)), speakBtn(T0(sl))), isPic() ? null : basisChips(sl.src, endQ), endQ) : null,
     isPic() ? null : tbmWhy());
   upd();
 }
+/* ---------------- v25 반장 TBM 나누기 (QR·링크) ----------------
+   교수님 피드백 이어서: 반장(팀장)이 그날 TBM 내용을 정해 모두에게 같은 내용을 띄우기.
+   고용노동부 「작업 전 안전점검회의(TBM) 가이드」(2023.2, sources.json tbmg-2023):
+   TBM 리더(작업팀장·반장·조장 등)가 TBM 전에 전달 사항을 준비(10·20쪽) · 당일 주제 3개 이내(5쪽) · 결과 기록(18쪽).
+   반장이 구역·중점 위험(3개까지)·메모를 고르면 주소(#tbm?d=…&z=…&f=…&m=…)에만 담아 QR·링크로 나눔 → 서버 없음, 0원.
+   근로자 휴대폰에서는 같은 내용이 각자 고른 언어로 열림. 메모는 앱이 확인하지 않은 글이라 "반장 메모"로 따로, 번역 안 함 */
+const TBM_MEMO_MAX = 100, TBM_FOCUS_MAX = 3;
+const b64e = (s) => { let x = ''; for (const c of new TextEncoder().encode(s)) x += String.fromCharCode(c); return btoa(x).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)));
+const cleanMemo = (s) => String(s || '').replace(/[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\n{3,}/g, '\n\n').trim().slice(0, TBM_MEMO_MAX);
+function tbmLink(o) {
+  const q = new URLSearchParams({ d: o.day.replace(/-/g, ''), z: o.ids.join('.') });
+  if (o.focus.length) q.set('f', o.focus.join('.'));
+  if (o.memo) q.set('m', b64e(o.memo));
+  return location.origin + location.pathname + '#tbm?' + q.toString();
+}
+function tbmParse(hash) {
+  try {
+    const q = new URLSearchParams(String(hash).replace(/^#?tbm\?/, ''));
+    const d = (q.get('d') || '').match(/^(\d{4})(\d{2})(\d{2})$/); if (!d) return null;
+    const z = (q.get('z') || '').split('.'), ids = tbmWork().map((s) => s.id).filter((id) => z.includes(id));
+    if (!ids.length) return null;
+    const all = tbmItems(ids).map((x) => x.z.id), f = (q.get('f') || '').split('.');
+    const focus = all.filter((id) => f.includes(id)).slice(0, TBM_FOCUS_MAX);
+    let memo = ''; try { memo = q.get('m') ? cleanMemo(b64d(q.get('m'))) : ''; } catch {}
+    return { day: `${d[1]}-${d[2]}-${d[3]}`, ids, focus, memo };
+  } catch { return null; }
+}
+const copyText = async (s) => { try { await navigator.clipboard.writeText(s); return true; } catch { const ta = h('textarea', { 'aria-hidden': 'true', style: 'position:fixed;opacity:0' }); ta.value = s; document.body.append(ta); ta.select(); let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok; } };
+function tbmLead(ids) {
+  const v = deep(t('tbmd.lead'));
+  deepBack(() => tbmSheet(ids));
+  const day = dayStr(), items = tbmItems(ids);
+  const prev = UI.tbmLead?.day === day && UI.tbmLead.ids?.join() === ids.join() ? UI.tbmLead : null;
+  const focus = new Set((prev?.focus || []).filter((id) => items.some((x) => x.z.id === id)));
+  v.dataset.say = t('tbmd.leadSub');
+  Promise.all(['tbm', ...ids].map(ensurePairs)).then(() => v.querySelectorAll('.sc-pic').forEach((el) => { el.innerHTML = pair(el.dataset.pic); }));
+  const hint = h('p', { class: 'small tbmd-fhint t-num', 'aria-live': 'polite' }), btns = [];
+  const upd = () => { hint.textContent = t('tbmd.focusHint', { k: focus.size }); for (const b of btns) { const on = focus.has(b.dataset.id); b.setAttribute('aria-pressed', String(on)); b.classList.toggle('on', on); b.disabled = !on && focus.size >= TBM_FOCUS_MAX; } };
+  const list = h('ul', { class: 'tbmd-flist' }, items.map(({ sc, z }) => {
+    const b = h('button', { class: 'tbmd-f', 'data-id': z.id, 'aria-pressed': 'false', 'aria-label': `${sc.no}. ${zoneName(sc)}: ${T0(z.line)}`,
+      onclick: () => { if (focus.has(z.id)) focus.delete(z.id); else if (focus.size < TBM_FOCUS_MAX) focus.add(z.id); tap(); upd(); } },
+      h('span', { class: 'sc-fig bad' }, h('span', { class: 'sc-pic', 'data-pic': z.bad, html: pair(z.bad) })),
+      h('span', { class: 'tbmd-f-t' }, h('small', {}, `${sc.no}. ${zoneName(sc)}`), h('b', {}, T0(z.line))),
+      h('span', { class: 'tz-ck', 'aria-hidden': 'true' }, ic('check', { size: 18 })));
+    btns.push(b); return h('li', {}, b);
+  }));
+  const memo = h('textarea', { id: 'tbmdMemo', class: 'tbmd-memo-in', maxlength: String(TBM_MEMO_MAX), rows: '3', dir: 'auto', placeholder: t('tbmd.memoPh'), 'aria-label': t('tbmd.memo') });
+  memo.value = prev?.memo || '';
+  const cnt = h('small', { class: 't-num tbmd-mcnt' }), mc = () => { cnt.textContent = `${memo.value.length} / ${TBM_MEMO_MAX}`; };
+  memo.addEventListener('input', mc); mc();
+  const q1 = h('div', { class: 'basis-quote', hidden: true });
+  v.append(
+    h('div', { class: 'tbmd-head' }, h('b', {}, today()), h('span', { class: 'tbmd-zs' }, ids.map((id) => h('span', { class: 'tbmd-z' }, `${scene(id).no}. ${zoneName(scene(id))}`)))),
+    h('p', { class: 'tbmd-lead' }, t('tbmd.leadSub')),
+    h('h2', { class: 'sec' }, ic('star', { size: 22 }), h('span', {}, t('tbmd.focus'))), h('div', { class: 'tbmd-fh' }, hint, basisChips(['tbmg-2023'], q1)), q1, list,
+    h('h2', { class: 'sec' }, ic('edit', { size: 22 }), h('label', { for: 'tbmdMemo' }, t('tbmd.memo'))), memo, cnt,
+    h('p', { class: 'small tbmd-mnote' }, ic('warn', { size: 16 }), ' ', t('tbmd.memoNote')),
+    h('button', { class: 'btn primary big', id: 'tbmdMake', 'aria-label': t('tbmd.make'),
+      onclick: () => { const o = { day, ids, focus: items.map((x) => x.z.id).filter((id) => focus.has(id)), memo: cleanMemo(memo.value) }; UI.tbmLead = o; saveUI(); tap(); tbmShare(o); } },
+      ic('together'), h('span', {}, t('tbmd.make')), ic('next')));
+  upd();
+}
+async function tbmShare(o) {
+  const v = deep(t('tbmd.lead'));
+  deepBack(() => tbmLead(o.ids));
+  const url = tbmLink(o), items = tbmItems(o.ids), fz = items.filter((x) => o.focus.includes(x.z.id));
+  const order = [...fz, ...items.filter((x) => !o.focus.includes(x.z.id))];
+  const box = h('div', { class: 'tbmd-qr', id: 'tbmdQR', role: 'img', 'aria-label': t('tbmd.qrTitle') });
+  const now = new Date(), when = `${fmtDay(o.day)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const recRows = [[t('tbmd.recWhen'), when], [t('tbmd.recZones'), o.ids.map((id) => `${scene(id).no}. ${zoneName(scene(id))}`).join(', ')],
+    [t('tbmd.recFocus'), fz.length ? fz.map((x, k) => `${k + 1}) ${T0(x.z.line)}`).join('\n') : t('tbmd.none')], [t('tbmd.memoTag'), o.memo || t('tbmd.none')]];
+  const recTxt = [`[${t('tbmd.rec')}]`, ...recRows.map(([k, x]) => `${k}: ${x}`), t('tbmd.recAll', { n: items.length })].join('\n');
+  const q2 = h('div', { class: 'basis-quote', hidden: true });
+  v.dataset.say = `${t('tbmd.qrTitle')}. ${t('tbmd.qrHow')}`;
+  v.append(
+    h('h2', { class: 'sec' }, ic('together', { size: 22 }), h('span', {}, t('tbmd.qrTitle'))), box,
+    h('p', { class: 'small tbmd-qhow' }, t('tbmd.qrHow')),
+    h('div', { class: 'nav2 tbmd-qacts' },
+      navigator.share ? h('button', { class: 'btn primary', id: 'tbmdSend', onclick: () => { tap(); navigator.share({ title: t('tbmd.from'), url }).catch(() => {}); } }, ic('chat'), h('span', {}, t('tbmd.send'))) : null,
+      h('button', { class: 'btn', id: 'tbmdCopy', onclick: async () => { tap(); if (await copyText(url)) toast(t('tbmd.copied')); else prompt('', url); } }, ic('note'), h('span', {}, t('tbmd.copy')))),
+    h('button', { class: 'btn big tbm-open', id: 'tbmdPresent', 'aria-label': t('tbmd.present'), onclick: () => tbmView(null, order) }, ic('eye', { size: 22 }), h('span', {}, t('tbmd.present'))),
+    h('section', { class: 'tbmd-rec', id: 'tbmdRec' }, h('h2', { class: 'sec' }, ic('cert', { size: 22 }), h('span', {}, t('tbmd.rec')), basisChips(['tbmg-2023'], q2)), q2,
+      h('dl', {}, recRows.flatMap(([k, x]) => [h('dt', {}, k), h('dd', { dir: 'auto' }, x)])), h('p', { class: 'tbmd-recall t-num' }, t('tbmd.recAll', { n: items.length })),
+      h('p', { class: 'small' }, t('tbmd.recNote')),
+      h('button', { class: 'btn', id: 'tbmdRecCopy', onclick: async () => { tap(); if (await copyText(recTxt)) toast(t('tbmd.copied')); } }, ic('note'), h('span', {}, t('tbmd.recCopy')))));
+  try {
+    const { qrcode } = await import('../../vendor/qrcode.js');
+    const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+    box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 16, scalable: true });
+    box.dataset.n = String(qr.getModuleCount());
+  } catch { box.append(h('p', { class: 'small' }, url)); }
+}
+// 근로자: 반장이 보낸 TBM 열기 (주소 → 기억 → 화면)
+function tbmOpenShared(sh) { UI.tbmShared = sh; saveUI(); tbmSheet(sh.ids, sh); }
 // 카드를 이미지(PNG)로: TBM 에서 반장에게 보여 줄 한 장. 개인정보(이름·기록) 없음
 const loadImg = (src) => new Promise((ok) => { if (!src) return ok(null); const im = new Image(); im.onload = () => ok(im); im.onerror = () => ok(null); im.src = src; });
 async function cardPNG(sc) {
@@ -1621,11 +1742,16 @@ async function boot() {
   await op;
   const hs = location.hash.replace('#', '');
   // v20: 주소에 화면이 있으면 그 화면, 아니면 타이틀 화면(메인 메뉴)
-  if (['home', 'review', 'record'].includes(hs)) go(hs);
+  let tbmBack = false; try { tbmBack = sessionStorage.getItem('tbmLang') === '1'; sessionStorage.removeItem('tbmLang'); } catch {}
+  if (hs.startsWith('tbm?')) { // v25: 반장이 보낸 TBM 링크(QR)
+    const sh = tbmParse(hs); history.replaceState(null, '', location.pathname + location.search);
+    go('home'); if (sh) tbmOpenShared(sh); else toast(t('tbmd.badLink'));
+  } else if (tbmBack && UI.tbmShared) { go('home'); tbmOpenShared(UI.tbmShared); }
+  else if (['home', 'review', 'record'].includes(hs)) go(hs);
   else TITLE.showTitle({ fromOpening: true });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
 }
 // 자동 점검용 (tools/smoke-learn.mjs)
-window.__learn = { get TITLE() { return TITLE; }, applyPrefs, swipeSet: (id, o) => swipeSet(id, o), get SC() { return SC; }, openScene: (id, o) => openScene(id, { go: true, ...o }), preview: (id) => openScene(id), openCard: (id) => openCard(id), cardPNG: (id) => cardPNG(scene(id)), get PRE() { return PRE; }, goHome: () => go('home'), tbmToday: () => tbmToday(), tbmSheet: (ids) => tbmSheet(ids), go: (x) => go(x), get S() { return S; }, get D() { return D; }, get SRC() { return SRC; }, get UI() { return UI; }, exportPayload, chars, lessonFacts, DEV, t };
+window.__learn = { get TITLE() { return TITLE; }, applyPrefs, swipeSet: (id, o) => swipeSet(id, o), get SC() { return SC; }, openScene: (id, o) => openScene(id, { go: true, ...o }), preview: (id) => openScene(id), openCard: (id) => openCard(id), cardPNG: (id) => cardPNG(scene(id)), get PRE() { return PRE; }, goHome: () => go('home'), tbmToday: () => tbmToday(), tbmSheet: (ids, sh) => tbmSheet(ids, sh), tbmLead: (ids) => tbmLead(ids), tbmLink: (o) => tbmLink(o), tbmParse: (x) => tbmParse(x), go: (x) => go(x), get S() { return S; }, get D() { return D; }, get SRC() { return SRC; }, get UI() { return UI; }, exportPayload, chars, lessonFacts, DEV, t };
 if (DEV) document.documentElement.classList.add('dev');
 boot();

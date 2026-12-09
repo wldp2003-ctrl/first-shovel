@@ -4,7 +4,7 @@
 
 import { LANGS, langOf } from './langs.js';
 import { runInstall, installed } from './install.js';
-export const APP_VERSION = 'v24';
+export const APP_VERSION = 'v25';
 
 export function makeTitle(ctx) {
   const { h, t, ic, icon, sapi, logoMark, renderMascot } = ctx;
