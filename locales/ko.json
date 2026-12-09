@@ -2336,5 +2336,14 @@
  "learn.tbmd.memoWarn": "첫 삽이 확인한 내용이 아니에요 · 번역 안 됨",
  "learn.tbmd.g.focus": "반장님이 강조한 것",
  "learn.tbmd.badLink": "TBM 링크를 읽지 못했어요. 반장님께 다시 받아 주세요.",
+  "learn.lead.app": "첫 삽 현장용",
+  "learn.lead.sub": "반장·관리자용이에요. 오늘 일할 곳과 중점 위험을 고르고 QR을 만들면, 근로자가 각자 휴대폰에서 자기 언어로 같은 TBM을 봐요.",
+  "learn.lead.site": "현장 이름",
+  "learn.lead.sitePh": "예: ○○아파트 신축공사",
+  "learn.lead.siteNote": "QR에 함께 담겨 근로자 화면 맨 위에 보여요. 사람 이름이나 전화번호는 쓰지 마세요.",
+  "learn.lead.next": "다음: 중점 위험 고르기",
+  "learn.lead.appQR": "처음 온 근로자에게 「첫 삽」 알려 주기",
+  "learn.lead.appQRSub": "이 QR을 찍으면 근로자용 「첫 삽」이 열려요. 현장에 들어가기 전에 위험을 미리 배울 수 있어요.",
+  "learn.lead.limit": "이 앱 주소는 반장·관리자끼리만 나눠 주세요. 서버가 없어서 주소를 아는 사람은 누구나 열 수 있어요.",
  "learn.basis.tbmg": "TBM 가이드"
 }

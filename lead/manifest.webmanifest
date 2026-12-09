@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "첫 삽 현장용 — 반장·관리자",
+  "short_name": "첫 삽 현장용",
+  "description": "반장·관리자가 오늘 TBM 내용을 골라 QR로 나누는 앱 (근로자는 「첫 삽」으로 받아요)",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FFFFFF",
+  "theme_color": "#262B33",
+  "icons": [
+    { "src": "../icons/lead-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "../icons/lead-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "../icons/lead-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

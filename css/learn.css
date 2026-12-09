@@ -1555,7 +1555,7 @@ span.tm-name { display: inline-flex; margin: 0; } span.tm-name b { font-size: 22
 .tbmd-rec dd { margin: 0; white-space: pre-line; line-height: 1.5; }
 .tbmd-recall { margin: 0 0 var(--s2); font-weight: 700; }
 /* 근로자 화면: 반장님이 보낸 TBM */
-.tbmd-from { display: flex; justify-content: flex-end; margin-bottom: var(--s2); }
+.tbmd-from { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); margin-bottom: var(--s2); }
 .tbmd-lang { min-height: 44px; }
 .tbmd-old { margin: 0 0 var(--s2); padding: var(--s2) var(--s3); border-radius: var(--r-l); border: 2px solid var(--danger-dark); background: var(--white); font-weight: 800; color: var(--danger-dark); }
 .tbmd-focus .tbmd-act { display: grid; place-items: center; color: var(--ink); }
@@ -1564,3 +1564,19 @@ span.tm-name { display: inline-flex; margin: 0; } span.tm-name b { font-size: 22
 .tbmd-memo-h small { color: var(--ink-2); }
 .tbmd-memo p { margin: var(--s2) 0 0; font-size: 18px; font-weight: 700; line-height: 1.5; white-space: pre-line; word-break: break-word; }
 .tbmd-shared { margin-bottom: var(--s3); border-width: 3px; }
+
+/* ---------- v26 관리자 앱(첫 삽 현장용) · 현장 이름 ---------- */
+.tbmd-site { display: inline-flex; align-items: center; gap: 6px; font-size: 18px; font-weight: 800; color: var(--ink); min-width: 0; overflow-wrap: anywhere; }
+.tbmd-site svg { flex: none; }
+.lead-app header.top.deep { gap: var(--s2); }
+.lead-app header.top.deep .ttl { flex: 1; }
+.lead-mark { display: inline-flex; width: 34px; height: 34px; flex: none; }
+.lead-site-in { width: 100%; box-sizing: border-box; min-height: 48px; padding: var(--s2) var(--s3); border: 2px solid var(--line); border-radius: var(--r-l); font: inherit; font-size: 18px; font-weight: 700; background: var(--white); color: var(--ink); }
+.lead-site-in:focus { border-color: var(--asphalt); outline: 3px solid var(--brand); outline-offset: 1px; }
+.lead-note { color: var(--ink-2); line-height: 1.5; }
+#leadNext { width: 100%; margin-top: var(--s3); }
+.lead-app-sec { margin-top: var(--s8); padding-top: var(--s6); border-top: 2px dashed var(--line); }
+#leadAppBtn { width: 100%; }
+.lead-app-sec .tbmd-qr { margin-top: var(--s3); }
+.lead-limit { margin-top: var(--s6); color: var(--ink-2); line-height: 1.5; }
+.lead-home h2.sec { gap: var(--s2); }

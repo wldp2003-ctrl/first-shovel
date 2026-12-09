@@ -1,5 +1,5 @@
 // 첫 삽 서비스 워커 — 앱 파일은 미리 저장(오프라인 실행), 글꼴은 처음 받을 때 저장, 날씨·Firebase는 항상 네트워크
-const VERSION = 'cheotsap-v25';
+const VERSION = 'cheotsap-v26';
 const CORE = [
   './', './index.html', './css/tokens.css', './css/learn.css', './js/learn/app.js', './js/learn/title.js', './js/learn/install.js', './data/media.json', './js/learn/mascot.js', './js/learn/site3d.js', './js/learn/scene3d.js', './js/learn/props3d.js', './data/prerender.json', './assets/scenes/map-sm.webp',
   // v18: 재질 세트·근로자 모델·베벨·CC0 모델·질감·HDRI
@@ -7,7 +7,7 @@ const CORE = [
   './assets/tex/concrete_d.webp', './assets/tex/concrete_n.webp', './assets/tex/concrete_r.webp', './assets/tex/dirt_d.webp', './assets/tex/dirt_n.webp', './assets/tex/dirt_r.webp', './assets/tex/gravel_d.webp', './assets/tex/gravel_n.webp',
   './assets/tex/gravel_r.webp', './assets/tex/plywood_d.webp', './assets/tex/plywood_n.webp', './assets/tex/plywood_r.webp', './assets/tex/metal_d.webp', './assets/tex/metal_n.webp', './assets/tex/metal_r.webp',
   './assets/models/container.json', './assets/models/cone.json', './assets/models/barrier.json', './assets/models/warnlight.json', './assets/models/excavator.json', './assets/models/mixer.json', './assets/models/crane.json', './assets/models/dumper.json', './js/learn/models/safety.js', './js/learn/models/constructionHoist.js', './fonts/BlackHanSans-Regular.woff2', './js/learn/art.js', './js/learn/icons.js', './js/learn/brand.js', './js/learn/scene-art.js', './js/learn/scene-art2.js', './data/lessons.json', './data/sources.json', './data/scenes.json',
-  './fonts/fonts.css', './fonts/pretendard-subset.css', './fonts/NotoSans-latin.woff2', './fonts/NotoSans-latin-ext.woff2', './fonts/NotoSans-vietnamese.woff2', './fonts/NotoSans-cyrillic.woff2', './fonts/NotoSans-cyrillic-ext.woff2', './manifest.webmanifest', './vendor/three.module.js', './vendor/qrcode.js',
+  './fonts/fonts.css', './fonts/pretendard-subset.css', './fonts/NotoSans-latin.woff2', './fonts/NotoSans-latin-ext.woff2', './fonts/NotoSans-vietnamese.woff2', './fonts/NotoSans-cyrillic.woff2', './fonts/NotoSans-cyrillic-ext.woff2', './manifest.webmanifest', './vendor/three.module.js', './vendor/qrcode.js', './js/learn/lead.js', './lead/', './lead/index.html', './lead/manifest.webmanifest', './icons/lead-192.png', './icons/lead-512.png', './icons/lead-maskable-512.png',
   './locales/ko.json', './locales/ko-learn.json',
   './icons/icon-192.png', './icons/icon-512.png', './icons/icon-maskable-512.png',
 ];
